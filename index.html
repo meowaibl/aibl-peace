@@ -2,764 +2,1221 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AIBL和平獎｜喵喵看劇</title>
+  <meta name="description" content="AIBL和平獎（喵喵看劇）— 極簡 AI BL 個人觀影紀錄與片單整理" />
   <meta name="theme-color" content="#111111" />
-  <meta name="description" content="AIBL和平獎（喵喵看劇）— 個人 AI BL 觀後記錄、片單卡片牆與動態分享。" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23ffffff' font-family='sans-serif'%3EBL%3C/text%3E%3C/svg%3E" />
-  <title>AIBL和平獎 — 喵喵看劇</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AIBL和平獎" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!--
+  ========================================================================
+  PWA 部署指南（GitHub Pages 免費部署）
+  ========================================================================
+  1. 在你的 GitHub 儲存庫根目錄建立 manifest.json，內容如下：
+     {
+       "name": "AIBL和平獎｜喵喵看劇",
+       "short_name": "AIBL和平獎",
+       "start_url": "./",
+       "scope": "./",
+       "display": "standalone",
+       "background_color": "#ffffff",
+       "theme_color": "#111111",
+       "icons": [
+         {
+           "src": "https://placehold.co/192x192/111111/ffffff?text=AIBL",
+           "sizes": "192x192",
+           "type": "image/png"
+         },
+         {
+           "src": "https://placehold.co/512x512/111111/ffffff?text=AIBL",
+           "sizes": "512x512",
+           "type": "image/png"
+         }
+       ]
+     }
+
+  2. 在根目錄建立 sw.js（Service Worker），內容如下：
+     const CACHE_NAME = 'aibl-peace-v2';
+     const ASSETS = ['./', './index.html', './manifest.json'];
+     self.addEventListener('install', (e) => {
+       e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+       self.skipWaiting();
+     });
+     self.addEventListener('activate', (e) => {
+       e.waitUntil(
+         caches.keys().then((keys) =>
+           Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+         )
+       );
+       self.clients.claim();
+     });
+     self.addEventListener('fetch', (e) => {
+       if (e.request.method !== 'GET') return;
+       e.respondWith(
+         fetch(e.request).catch(() => caches.match(e.request))
+       );
+     });
+
+  3. 將本檔案儲存為 index.html，推上 GitHub 後在 Settings -> Pages 開啟即可。
+  ========================================================================
+  -->
+
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22AIBL%E5%92%8C%E5%B9%B3%E7%8D%8E%EF%BD%9C%E5%96%B5%E5%96%B5%E7%9C%8B%E5%8A%87%22%2C%22short_name%22%3A%22AIBL%E5%92%8C%E5%B9%B3%E7%8D%8E%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%23111111%22%7D" id="dynamic-manifest" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111111',
+            charcoal: '#181818',
+            muted: '#666666',
+            line: '#e5e5e5',
+            surface: '#f5f5f5',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
+    /* 手機瀏覽字體全面加大（基準 18px）並依各元件微調 */
     :root {
       --font-base: 18px;
-      --bg: #ececec;
-      --frame-bg: #f6f6f5;
-      --surface: #ffffff;
-      --surface-soft: #e6e6e4;
-      --ink: #111111;
-      --muted: #5c5c5c;
-      --border: #d4d4d2;
-      --radius: 16px;
     }
 
-    * { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       font-size: var(--font-base);
       line-height: 1.65;
       -webkit-text-size-adjust: 100%;
     }
 
-    a { color: var(--ink); }
-
-    .app {
-      max-width: 540px;
-      min-height: 100dvh;
-      margin: 0 auto;
-      padding: 16px 14px 40px;
-      background: var(--frame-bg);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-    }
-
-    .site-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
     .site-title {
-      margin: 0;
       font-size: 1.55rem;
-      font-weight: 700;
-      text-align: left;
-      letter-spacing: 0.02em;
+      line-height: 1.25;
     }
 
     .site-subtitle {
-      margin: 0;
       font-size: 1rem;
-      color: var(--muted);
-      text-align: right;
-      white-space: nowrap;
+      line-height: 1.4;
     }
 
-    .nav-row {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .nav-btn, .action-btn {
-      font-size: 0.85rem;
-      min-height: 38px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
+    /* 導覽與操作按鈕：字體縮小 1 號（0.85rem） */
+    .nav-btn,
+    .action-btn {
+      font-size: 0.85rem !important;
+      min-height: 36px;
+      padding: 6px 12px !important;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      white-space: nowrap;
     }
 
-    .nav-btn.active, .action-btn.primary {
-      background: var(--ink);
-      color: var(--surface);
-      border-color: var(--ink);
-    }
-
-    .nav-more-wrap { position: relative; }
-
-    .nav-more-menu {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: calc(100% + 6px);
-      min-width: 136px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
-      padding: 6px;
-      z-index: 60;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-more-menu.open { display: flex; }
-
-    .nav-more-menu .nav-btn {
-      width: 100%;
-      justify-content: flex-start;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-    }
-
-    .nav-more-menu .nav-btn:hover { background: var(--surface-soft); }
-
-    .search-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .search-input {
-      width: 100%;
-      min-height: 44px;
-      font-size: 1rem;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--frame-bg);
-      color: var(--ink);
-      margin-bottom: 10px;
-    }
-
-    .tag-bar { display: flex; align-items: flex-start; gap: 8px; }
-    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-    .tag-list.collapsed { max-height: 82px; overflow: hidden; }
-
+    /* 標籤列字體縮小 1 號（0.85rem），預設最多顯示 2 行 */
     .tag-pill {
-      font-size: 0.85rem;
+      font-size: 0.85rem !important;
       min-height: 34px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .tag-pill.active {
-      background: var(--ink);
-      color: var(--surface);
-      border-color: var(--ink);
-    }
-
-    .tag-toggle-btn {
-      font-size: 0.85rem;
-      min-height: 34px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: none;
-      background: var(--surface-soft);
-      color: var(--ink);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .section-title { margin: 0; font-size: 1.2rem; font-weight: 700; }
-    .section-sub { font-size: 0.85rem; color: var(--muted); margin-left: 8px; font-weight: 400; }
-
-    .section-link {
-      font-size: 0.9rem;
-      color: var(--ink);
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 0;
-    }
-
-    .h-scroll {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scroll-snap-type: x mandatory;
-    }
-
-    .feed-item {
-      flex: 0 0 88%;
-      scroll-snap-align: start;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: var(--frame-bg);
-      cursor: pointer;
-    }
-
-    .feed-top {
-      display: flex;
-      justify-content: space-between;
+      padding: 5px 12px !important;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 8px;
+      justify-content: center;
     }
 
-    .feed-title { font-size: 1.18rem; font-weight: 700; margin: 0 0 6px; }
-    .stars { font-size: 1.1rem; letter-spacing: 2px; color: var(--ink); }
-
-    .update-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .update-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--frame-bg);
-      font-size: 1rem;
-    }
-
-    .update-thumb {
-      width: 46px;
-      height: 30px;
-      object-fit: cover;
-      border-radius: 6px;
-      flex-shrink: 0;
-      background: var(--surface-soft);
-    }
-
-    .update-info { flex: 1; min-width: 0; }
-    .update-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .update-meta { font-size: 0.85rem; color: var(--muted); }
-
-    .forecast-list { margin: 0; padding-left: 18px; font-size: 1rem; }
-    .forecast-list li { margin-bottom: 6px; }
-
-    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-
-    .card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .tags-collapsed {
+      max-height: 5.3rem;
       overflow: hidden;
-      background: var(--frame-bg);
-      cursor: pointer;
     }
 
-    .h-scroll .card { flex: 0 0 90%; scroll-snap-align: start; }
-
-    .card-poster {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
-      background: var(--surface-soft);
+    /* 搜尋框：維持 44px 觸控高度並避免 iOS 輸入自動放大 */
+    .search-input {
+      font-size: 1rem !important;
+      min-height: 44px;
     }
 
-    .card-body { padding: 14px; }
-    .card-title { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; }
-    .card-meta { font-size: 0.92rem; color: var(--muted); margin-bottom: 8px; }
-    .card-synopsis, .card-review { margin: 0 0 8px; font-size: 1rem; white-space: pre-line; }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-
-    .mini-tag {
-      font-size: 0.82rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .card-title {
+      font-size: 1.2rem !important;
+      line-height: 1.35;
     }
 
-    .card-footer-meta { font-size: 0.9rem; color: var(--muted); margin-bottom: 10px; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .plain-list li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--frame-bg); }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      z-index: 100;
-      padding: 18px;
-      overflow-y: auto;
+    .card-meta,
+    .update-row,
+    .forecast-item,
+    .review-text {
+      font-size: 1rem !important;
+      line-height: 1.6;
     }
 
-    .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
-
-    .modal-dialog {
-      width: 100%;
-      max-width: 540px;
-      background: var(--surface);
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-top: 16px;
+    .stars {
+      font-size: 1.1rem !important;
+      letter-spacing: 2px;
     }
 
-    .modal-close {
-      width: 100%;
-      padding: 13px;
-      font-size: 1rem;
-      background: var(--ink);
-      color: var(--surface);
-      border: none;
-      cursor: pointer;
-    }
-
+    /* 頁尾免責聲明：字體縮小 2 號（~0.78rem）且置中對齊 */
     .site-footer {
-      font-size: 0.78rem;
-      text-align: center;
+      font-size: 0.78rem !important;
       line-height: 1.7;
-      color: var(--muted);
-      padding: 12px 8px 4px;
+      text-align: center;
     }
 
-    .footer-copyright { margin-top: 8px; }
+    /* 整張片單卡片皆可點擊 */
+    .card {
+      cursor: pointer;
+    }
+
+    /* 隱藏橫向捲軸但保留流暢滑動體驗 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 平滑進場動畫 */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 點擊回饋 */
+    .tap-active:active {
+      transform: scale(0.97);
+    }
+
+    /* 多行省略 */
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
-<body>
-  <div class="app">
-    <header class="site-header">
-      <div class="title-row">
-        <h1 class="site-title">AIBL和平獎</h1>
-        <p class="site-subtitle">喵喵看劇</p>
+<body class="bg-neutral-100 text-ink antialiased selection:bg-ink selection:text-white">
+  <div class="min-h-screen max-w-xl mx-auto bg-white shadow-sm flex flex-col border-x border-line">
+
+    <!-- 頂端標題與導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-line">
+      <div class="px-4 pt-4 pb-2 flex items-start justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline justify-between gap-2">
+            <h1 class="site-title font-bold tracking-tight text-ink truncate text-left">AIBL和平獎</h1>
+            <p class="site-subtitle text-muted font-medium text-right shrink-0">喵喵看劇</p>
+          </div>
+        </div>
+        <div id="sync-status" class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-muted shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span>
+          <span>載入中</span>
+        </div>
       </div>
-      <nav class="nav-row" aria-label="主導覽列">
-        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">首頁</button>
-        <button class="nav-btn" data-tab="all" onclick="switchTab('all')">全部片單</button>
-        <div class="nav-more-wrap">
-          <button class="nav-btn" id="moreBtn" onclick="toggleMoreMenu(event)">更多...</button>
-          <div class="nav-more-menu" id="moreMenu">
-            <button class="nav-btn" data-tab="watchlist" onclick="switchTab('watchlist'); closeMoreMenu()">待看清單</button>
-            <button class="nav-btn" data-tab="wiki" onclick="switchTab('wiki'); closeMoreMenu()">小知識</button>
-            <button class="nav-btn" data-tab="special" onclick="switchTab('special'); closeMoreMenu()">特別推</button>
+
+      <!-- 頂端導覽列（靠右對齊，含 [更多...] 收合選單） -->
+      <nav class="px-4 pb-3 flex items-center justify-end gap-2 relative" aria-label="主導覽">
+        <button data-tab="home" class="nav-btn shrink-0 rounded-full font-medium transition-colors bg-ink text-white tap-active">首頁</button>
+        <button data-tab="all" class="nav-btn shrink-0 rounded-full font-medium transition-colors bg-surface text-charcoal border border-line hover:bg-neutral-200 tap-active">全部片單</button>
+
+        <div class="relative">
+          <button
+            id="more-menu-btn"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="true"
+            class="nav-btn shrink-0 rounded-full font-medium transition-colors bg-surface text-charcoal border border-line hover:bg-neutral-200 tap-active gap-1"
+          >
+            <span>更多...</span>
+            <span class="text-[10px] leading-none">▾</span>
+          </button>
+
+          <div
+            id="more-menu-dropdown"
+            class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-line rounded-2xl shadow-lg py-1.5 z-40 fade-in"
+          >
+            <button data-tab="watchlist" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">待看清單</button>
+            <button data-tab="wiki" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">小知識</button>
+            <button data-tab="special" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">特別推</button>
           </div>
         </div>
       </nav>
     </header>
 
-    <section class="search-panel" aria-label="搜尋與標籤">
-      <input
-        id="searchInput"
-        class="search-input"
-        type="search"
-        placeholder="搜尋劇名 / 標籤 / 感想 / 作者..."
-        oninput="renderViews()"
-      />
-      <div class="tag-bar">
-        <div id="tagList" class="tag-list collapsed"></div>
-        <button id="tagToggleBtn" class="tag-toggle-btn" onclick="toggleTags()">看更多 &gt;</button>
+    <!-- 搜尋與標籤區（首頁與全部片單顯示） -->
+    <section id="search-filter-bar" class="px-4 pt-3.5 pb-3 border-b border-line bg-white">
+      <div class="relative">
+        <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="搜尋劇名 / 標籤 / 感想 / 作者..."
+          class="search-input w-full pl-9 pr-9 py-2.5 bg-surface border border-line rounded-xl text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-ink focus:bg-white transition-all"
+        />
+        <button
+          id="clear-search-btn"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1"
+          aria-label="清除搜尋"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 標籤分類列（預設最多 2 行 + 右側 [看更多 >] 按鈕） -->
+      <div class="mt-2.5 flex items-start gap-2">
+        <div id="tag-list" class="flex-1 flex flex-wrap gap-1.5 tags-collapsed transition-all duration-200"></div>
+        <button
+          id="toggle-tags-btn"
+          class="action-btn shrink-0 rounded-full font-medium border border-ink bg-white text-ink hover:bg-ink hover:text-white transition-colors tap-active whitespace-nowrap"
+        >
+          看更多 &gt;
+        </button>
       </div>
     </section>
 
-    <main id="viewContainer"></main>
+    <!-- 主內容區 -->
+    <main class="flex-1 pb-10">
 
-    <footer class="site-footer">
-      本站為個人觀影紀錄。<br />
-      所有圖片與影音版權均歸原作者及原平台所有。<br />
-      如有侵權或需撤除，請透過 <a href="https://www.threads.com/@meowball2026?hl=zh-tw" target="_blank" rel="noopener">Threads</a> 聯繫。
-      <div class="footer-copyright">© 2026 AIBL和平獎 喵喵看劇</div>
+      <!-- ==================== 分頁：首頁 ==================== -->
+      <div id="view-home" class="fade-in divide-y divide-line">
+
+        <!-- 區塊 1：脆貼文式分享（左右滑動，最多 6 篇） -->
+        <section class="py-5">
+          <div class="px-4 mb-3 flex items-center justify-end">
+            <button data-goto="all" class="text-xs font-medium text-muted hover:text-ink transition-colors">看更多 &gt;</button>
+          </div>
+          <div id="threads-carousel" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pb-1"></div>
+        </section>
+
+        <!-- 區塊 2：追劇更新（高度 30px 小縮圖列表） -->
+        <section class="py-5 px-4">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-ink">🔥 追劇更新</h2>
+          </div>
+          <div id="updates-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 區塊 3：更新預告（副標 *以作者公告為準，純文字列表最多 6 筆） -->
+        <section class="py-5 px-4">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-2 min-w-0">
+              <h2 class="text-base font-bold text-ink shrink-0">📌 更新預告</h2>
+              <span class="text-[11px] text-muted truncate">*以作者公告為準</span>
+            </div>
+            <button data-goto="watchlist" class="text-xs font-medium text-muted hover:text-ink transition-colors shrink-0">看更多 &gt;</button>
+          </div>
+          <ul id="schedule-list" class="bg-surface border border-line rounded-2xl divide-y divide-line px-4"></ul>
+        </section>
+
+        <!-- 區塊 4：片單卡片（牆）— 首頁左右滑動，最多 6 張 -->
+        <section class="py-5">
+          <div class="px-4 mb-3 flex items-center justify-end">
+            <button data-goto="all" class="text-xs font-medium text-muted hover:text-ink transition-colors">全部片單 &gt;</button>
+          </div>
+          <div id="home-cards-carousel" class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pb-2"></div>
+        </section>
+      </div>
+
+      <!-- ==================== 分頁：全部片單 ==================== -->
+      <div id="view-all" class="hidden fade-in px-4 py-5">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-base font-bold text-ink">全部片單</h2>
+          <span id="all-filtered-count" class="text-xs text-muted"></span>
+        </div>
+        <div id="all-cards-grid" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <!-- ==================== 分頁：待看清單（獨立分頁純文字列表） ==================== -->
+      <div id="view-watchlist" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">待看清單</h2>
+          <p class="text-xs text-muted mt-1">純文字紀錄：劇名、集數、觀看平台</p>
+        </div>
+        <ul id="watchlist-items" class="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden"></ul>
+      </div>
+
+      <!-- ==================== 分頁：小知識 ==================== -->
+      <div id="view-wiki" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">小知識</h2>
+          <p class="text-xs text-muted mt-1">常見耽美設定與名詞速查</p>
+        </div>
+        <div id="wiki-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- ==================== 分頁：特別推 ==================== -->
+      <div id="view-special" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">特別推</h2>
+          <p class="text-xs text-muted mt-1">古風系列、漫劇系列精選</p>
+        </div>
+        <div id="special-list" class="space-y-4"></div>
+      </div>
+
+    </main>
+
+    <!-- 頁尾免責聲明（字體縮小 2 號、置中對齊、含 2026 版權行） -->
+    <footer class="site-footer mt-auto px-4 py-6 border-t border-line bg-surface text-center">
+      <p class="text-neutral-500 mb-1.5">© 2026 AIBL和平獎</p>
+      <p class="text-muted">
+        本站為個人觀影紀錄。<br />
+        所有圖片與影音版權均歸原作者及原平台所有。<br />
+        如有侵權或需撤除，請透過
+        <a href="https://www.threads.com/@meowball2026?hl=zh-tw" target="_blank" rel="noopener noreferrer" class="underline text-ink hover:text-charcoal font-medium">Threads</a>
+        聯繫。
+      </p>
     </footer>
   </div>
 
-  <div class="modal-backdrop" id="detailModal" onclick="closeModal(event)">
-    <div class="modal-dialog" onclick="event.stopPropagation()">
-      <div id="modalContent"></div>
-      <button class="modal-close" onclick="closeModal()">關閉</button>
+  <!-- 輕量提示 Toast（不使用 alert） -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-ink text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <!-- 詳情抽屜 / 彈窗 -->
+  <div id="detail-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-[1px]">
+    <div class="bg-white w-full max-w-xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col border border-line shadow-xl fade-in">
+      <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted">片單詳情</span>
+        <button id="close-modal-btn" class="p-1.5 rounded-full hover:bg-surface text-ink tap-active" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="overflow-y-auto p-4 space-y-4"></div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // 1. Google 試算表串接設定與預設資料
+    // =========================================================================
     const SHEET_ID = '1hd4XDthFYJGpxCmjfUdwohKHo1qF0HsncgG-E2zvXTc';
-    const THREADS_HOME = 'https://www.threads.com/@meowball2026?hl=zh-tw';
-    const DEFAULT_POSTER =
-      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23202020'/%3E%3Crect x='24' y='24' width='752' height='402' rx='18' fill='none' stroke='%23555555' stroke-width='2'/%3E%3Ctext x='400' y='215' text-anchor='middle' fill='%23f4f4f4' font-size='44' font-family='sans-serif' letter-spacing='6'%3EAIBL%E5%92%8C%E5%B9%B3%E7%8D%8E%3C/text%3E%3Ctext x='400' y='265' text-anchor='middle' fill='%23a6a6a6' font-size='24' font-family='sans-serif'%3E%E5%96%B5%E5%96%B5%E7%9C%8B%E5%8A%87%3C/text%3E%3C/svg%3E";
-
-    const FALLBACK_ITEMS = [
+    const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+    const THREADS_PROFILE_URL = 'https://www.threads.com/@meowball2026?hl=zh-tw';
+    const DEFAULT_POSTER_SVG =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 420'%3E%3Crect width='320' height='420' fill='%23181818'/%3E%3Crect x='16' y='16' width='288' height='388' rx='18' fill='none' stroke='%23444' stroke-width='2'/%3E%3Ctext x='160' y='205' text-anchor='middle' fill='%23ffffff' font-size='28' font-family='sans-serif' font-weight='700'%3EAIBL%3C/text%3E%3Ctext x='160' y='238' text-anchor='middle' fill='%23aaaaaa' font-size='14' font-family='sans-serif'%3E%E5%96%B5%E5%96%B5%E7%9C%8B%E5%8A%87%3C/text%3E%3C/svg%3E";
+    const DEFAULT_DRAMAS = [
       {
         id: 'out-of-line',
-        poster: '',
+        poster: 'https://placehold.co/320x420/333333/ffffff?text=OUT+OF+LINE',
         title: 'OUT OF LINE',
-        episodes: '共4集+特2',
+        episodes: '共4集 + 特2',
         updateDate: '2026/12/19',
         rating: 5,
-        synopsis: '都市耽美短劇，節奏緊湊、對手戲張力十足。',
-        coupleTags: ['強強', '年下'],
-        genreTags: ['現代', 'BL'],
-        review: '鏡頭語言很穩，情緒轉折到位，二刷也不膩。',
-        watchUrl: 'https://www.youtube.com/',
-        threadsUrl: THREADS_HOME,
-        creator: '@cliff_studio',
-        isTodayUpdate: true,
-        forecast: 'OUT OF LINE 第5集預告｜2026/12/26',
-        specialTag: ''
+        synopsis: '越界與克制並存的細膩愛戀，人物動態與表情自然度極高，非常有真人劇氛圍。',
+        topBottomTags: ['#高冷攻', '#直球受'],
+        genreTags: ['#BL', '#現代', '#校園', '#青春'],
+        review: '活人感最好的 AI BL 之一！\n特寫鏡頭的眼神跟微表情完全不僵硬，特別篇甜度直接爆表，拜託作者繼續更新。',
+        watchUrl: 'https://www.youtube.com/results?search_query=OUT+OF+LINE+AI+BL',
+        creator: 'CLIFF STUDIO',
+        recordedDate: '2026/12/19',
+        threadsUrl: THREADS_PROFILE_URL,
       },
       {
-        id: 'no-way-out',
-        poster: '',
-        title: 'NO WAY OUT',
-        episodes: '共7集+特1',
-        updateDate: '2026/12/21',
-        rating: 5,
-        synopsis: '高壓博弈題材，角色關係拉扯強烈。',
-        coupleTags: ['年上', '互相救贖'],
-        genreTags: ['懸疑', 'BL'],
-        review: '一氣呵成看完，台詞留白很有餘韻。',
-        watchUrl: 'https://www.youtube.com/',
-        threadsUrl: THREADS_HOME,
-        creator: '@rimo_bl',
-        isTodayUpdate: false,
-        forecast: 'NO WAY OUT 番外｜待公告',
-        specialTag: '漫劇系列'
-      },
-      {
-        id: 'paragon',
-        poster: '',
+        id: 'paragon-perfect-hero',
+        poster: 'https://placehold.co/320x420/111111/e5e5e5?text=PARAGON',
         title: 'PARAGON - Perfect Hero',
         episodes: '共12集',
         updateDate: '2026/12/21',
-        rating: 4,
-        synopsis: '英雄與搭檔設定的長篇企劃。',
-        coupleTags: ['竹馬', '忠犬攻'],
-        genreTags: ['科幻', '嚮哨'],
-        review: '動作場面俐落，設定完整度高。',
-        watchUrl: 'https://www.youtube.com/',
-        threadsUrl: THREADS_HOME,
-        creator: '@paragon_bl',
-        isTodayUpdate: true,
-        forecast: 'PARAGON 特別篇｜2026/12/28',
-        specialTag: ''
+        rating: 5,
+        synopsis: '融合超能力與英雄題材的熱血作品，視覺衝擊力極強，雙主角互動火花十足。',
+        topBottomTags: ['#美強', '#體格差'],
+        genreTags: ['#BL', '#科幻', '#嚮哨', '#動作'],
+        review: '天啊！肌肉好多、打鬥畫面超帥！原本只是隨便點開看，結果直接一口氣追到最新一集。',
+        watchUrl: 'https://www.youtube.com/results?search_query=PARAGON+Perfect+Hero+AI+BL',
+        creator: '@PARAGON-BL',
+        recordedDate: '2026/12/21',
+        threadsUrl: THREADS_PROFILE_URL,
       },
       {
-        id: 'jade-echo',
-        poster: '',
-        title: '青玉引',
-        episodes: '共6集',
-        updateDate: '2026/12/15',
+        id: 'erosion-2',
+        poster: 'https://placehold.co/320x420/262626/f5f5f5?text=%E4%BE%B5%E8%9D%952',
+        title: '侵蝕2',
+        episodes: '共5集',
+        updateDate: '2026/12/20',
         rating: 4,
-        synopsis: '古風權謀與宿命情感線交織。',
-        coupleTags: ['美強慘', '禁慾攻'],
-        genreTags: ['古風', 'BL'],
-        review: '服化道與配樂氛圍感很強，適合深夜看。',
-        watchUrl: 'https://www.youtube.com/',
-        threadsUrl: THREADS_HOME,
-        creator: '@ancient_ai',
-        isTodayUpdate: false,
-        forecast: '',
-        specialTag: '古風系列'
+        synopsis: '延續前作暗黑張力與危險氛圍，角色關係在失控與試探之間不斷升溫。',
+        topBottomTags: ['#執著攻', '#強受'],
+        genreTags: ['#BL', '#暗黑', '#懸疑', '#現代'],
+        review: '第二季質感又更上一層樓！眼神戲跟剪輯節奏非常抓人，每集結尾都停在最讓人抓狂的地方。',
+        watchUrl: 'https://www.youtube.com/results?search_query=%E4%BE%B5%E8%9D%952+AI+BL',
+        creator: '@Erosion_Creator',
+        recordedDate: '2026/12/20',
+        threadsUrl: THREADS_PROFILE_URL,
+      },
+      {
+        id: 'no-way-out',
+        poster: 'https://placehold.co/320x420/181818/ffffff?text=NO+WAY+OUT',
+        title: 'NO WAY OUT',
+        episodes: '共7集 + 特別篇1集',
+        updateDate: '2026/12/21',
+        rating: 5,
+        synopsis: '高張力現代都會題材，劇情節奏緊湊、角色情緒轉折細膩，情感張力拉滿。',
+        topBottomTags: ['#強強', '#年上攻'],
+        genreTags: ['#BL', '#現代', '#都市'],
+        review: '一路封神！李泰新教授嘴巴真的不要那麼壞，反差感強到重刷好幾次，畫面跟情緒都太對味了。',
+        watchUrl: 'https://www.youtube.com/results?search_query=NO+WAY+OUT+AI+BL',
+        creator: '@AI_BL_Studio',
+        recordedDate: '2026/12/21',
+        threadsUrl: THREADS_PROFILE_URL,
       }
     ];
 
-    const WATCHLIST = [
-      { title: '霧港夜航', episodes: '未定集數', platform: 'YouTube' },
-      { title: '紅線倒數', episodes: '共6集', platform: 'CLIFF' },
-      { title: '星艦信標', episodes: '共8集', platform: 'YouTube' }
+    const DEFAULT_SCHEDULES = [
+      { title: 'OUT OF LINE', episode: '第5集', date: '2026/12/24' },
+      { title: '侵蝕2', episode: '第6集預告', date: '2026/12/27' },
+      { title: 'PARAGON - Perfect Hero', episode: '第13集', date: '2026/12/29' },
+      { title: 'NO WAY OUT', episode: '番外小劇場', date: '2027/01/03' },
     ];
 
-    const WIKI_ITEMS = [
-      { term: '嚮哨（Sentinel / Guide）', desc: '具備感官強化或精神連結設定的雙人羈絆體系。' },
-      { term: 'ABO', desc: '包含 Alpha、Beta、Omega 生理與社會分工設定的常見架空框架。' },
-      { term: 'DS 設定', desc: 'Dominant / Submissive 權力互動與信任契約描寫。' }
+    const WATCHLIST_DATA = [
+      { title: '月下囚（古風短劇）', episodes: '共6集', platform: 'YouTube' },
+      { title: '零號實驗室', episodes: '連載中（更新至4集）', platform: 'CLIFF' },
+      { title: '夜班保全的秘密', episodes: '共3集', platform: 'YouTube' },
+      { title: '風起長安', episodes: '預告釋出', platform: 'CLIFF' },
     ];
 
-    let items = [...FALLBACK_ITEMS];
-    let currentTab = 'home';
-    let selectedTag = '';
+    const WIKI_DATA = [
+      {
+        term: '嚮哨（嚮導 × 哨兵）',
+        desc: '常見於科幻／異能世界觀。哨兵擁有極強的五感與戰鬥能力，但容易失控暴走；嚮導則負責精神安撫與疏導，兩者精神連結與契合度是主要看點。'
+      },
+      {
+        term: 'ABO 設定',
+        desc: '以 Alpha、Beta、Omega 區分第二性別的設定，包含資訊素吸引、易感期／發情期、標記與命定之番等高張力元素。'
+      },
+      {
+        term: 'DS 設定（Dom / Sub）',
+        desc: '偏向心理層面的支配與臣服關係（不同於純肉體），核心在於信任、指令與安全感建立，常伴隨契約與情緒張力。'
+      },
+      {
+        term: 'AI BL 漫劇 / 真人感',
+        desc: '利用生成式 AI 工具製作的耽美短劇，依風格分為「寫實真人感」與「二次元／漫劇感」，常見於 YouTube 與 CLIFF 等平台。'
+      }
+    ];
+
+    const SPECIAL_COLLECTIONS = [
+      {
+        category: '古風系列',
+        subtitle: '仙俠、朝堂、江湖宿命感',
+        items: [
+          { title: '月下囚', note: '權謀感與服裝質感極佳，推薦給喜歡虐中帶甜的人。', platform: 'YouTube' },
+          { title: '風起長安', note: '將軍 × 謀士，鏡頭光影有古裝大片氛圍。', platform: 'CLIFF' }
+        ]
+      },
+      {
+        category: '漫劇系列',
+        subtitle: '漫畫分鏡節奏、高飽合張力',
+        items: [
+          { title: 'PARAGON - Perfect Hero', note: '英雄題材與美型畫風結合，爽度與肉體美兼具。', platform: 'YouTube' },
+          { title: '零號實驗室', note: '科幻懸疑漫劇，分鏡節奏非常流暢。', platform: 'CLIFF' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 全域狀態管理
+    // =========================================================================
+    let dramas = [...DEFAULT_DRAMAS];
+    let activeTab = 'home';
+    let searchQuery = '';
+    let selectedTag = '全部';
     let tagsExpanded = false;
 
-    function formatStars(rating) {
-      if (rating === null || rating === undefined || rating === '') return '';
-      if (typeof rating === 'number') return '★'.repeat(Math.max(0, Math.min(10, Math.floor(rating))));
-      const str = String(rating).trim();
-      const starMatches = str.match(/★/g);
-      if (starMatches) return '★'.repeat(starMatches.length);
-      const num = parseFloat(str);
-      if (!Number.isNaN(num)) return '★'.repeat(Math.max(0, Math.min(10, Math.floor(num))));
-      return '';
+    const elSyncStatus = document.getElementById('sync-status');
+    const elSearchBar = document.getElementById('search-filter-bar');
+    const elSearchInput = document.getElementById('search-input');
+    const elClearSearch = document.getElementById('clear-search-btn');
+    const elTagList = document.getElementById('tag-list');
+    const elToggleTagsBtn = document.getElementById('toggle-tags-btn');
+    const elToast = document.getElementById('toast');
+    const elModal = document.getElementById('detail-modal');
+    const elModalBody = document.getElementById('detail-modal-body');
+
+    // =========================================================================
+    // 3. 工具函式
+    // =========================================================================
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.remove('opacity-0', 'pointer-events-none');
+      elToast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        elToast.classList.add('opacity-0', 'pointer-events-none');
+        elToast.classList.remove('opacity-100');
+      }, 2000);
     }
 
-    function escapeHtml(text = '') {
-      return String(text)
+    function escapeHtml(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function splitTags(raw = '') {
-      return String(raw).split(/[,，、/#|\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
+    /**
+     * 清理試算表更新日期字串，統一格式為「年/月/日」
+     */
+    function formatUpdateDateOnly(raw) {
+      if (!raw) return '';
+      const m = String(raw).match(/(\d{4}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{1,2})/);
+      if (m) return m[1].replace(/\s+/g, '');
+      return String(raw).replace(/[()（）更新:\s]+/g, ' ').trim();
     }
 
-    function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('moreMenu').classList.toggle('open'); }
-    function closeMoreMenu() { document.getElementById('moreMenu').classList.remove('open'); }
-    document.addEventListener('click', () => closeMoreMenu());
+    /**
+     * 星等格式化：僅輸出實心星號 ★，絕不補空星 ☆；無評分或為 0 時回傳空字串。
+     */
+    function formatSolidStars(rating) {
+      if (rating === null || rating === undefined) return '';
+      const raw = String(rating).trim();
+      if (!raw) return '';
 
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tab));
-      renderViews();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const numMatch = raw.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*5)?$/);
+      if (numMatch) {
+        const val = Number(numMatch[1]);
+        if (!Number.isFinite(val) || val <= 0) return '';
+        return '★'.repeat(Math.min(5, Math.max(1, Math.round(val))));
+      }
+
+      const cleaned = raw.replace(/[☆✩✪\-]/g, '').match(/[★✶*]/g);
+      if (!cleaned || cleaned.length === 0) return '';
+      return '★'.repeat(Math.min(5, cleaned.length));
     }
 
-    function toggleTags() {
-      tagsExpanded = !tagsExpanded;
-      document.getElementById('tagList').classList.toggle('collapsed', !tagsExpanded);
-      document.getElementById('tagToggleBtn').textContent = tagsExpanded ? '收合' : '看更多 >';
+    function formatSafeUrl(url) {
+      const raw = String(url || '').trim();
+      return /^https?:\/\//i.test(raw) ? raw : '#';
     }
 
-    function selectTag(tag) {
-      selectedTag = selectedTag === tag ? '' : tag;
-      renderTagBar();
-      renderViews();
+    function getThreadsUrl(drama) {
+      const candidate = formatSafeUrl(drama && drama.threadsUrl);
+      return candidate !== '#' ? candidate : THREADS_PROFILE_URL;
     }
 
-    function getAllTags() {
-      const set = new Set();
-      items.forEach((item) => {
-        (item.coupleTags || []).forEach((t) => set.add(t));
-        (item.genreTags || []).forEach((t) => set.add(t));
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製分享連結');
+      } catch (err) {
+        showToast('無法複製連結');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function handleShare(title, url) {
+      const shareText = `【AIBL和平獎】推薦：${title}`;
+      const shareUrl = formatSafeUrl(url) !== '#' ? url : window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: shareText, text: shareText, url: shareUrl }).catch(() => {});
+      } else {
+        copyTextToClipboard(`${shareText} ${shareUrl}`);
+      }
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell.trim());
+          cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(Boolean)) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some(Boolean)) rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseTagField(raw) {
+      if (!raw) return [];
+      return String(raw)
+        .split(/[,，、\/\s#]+/)
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => (t.startsWith('#') ? t : `#${t}`));
+    }
+
+    function findColumnIndex(headers, candidates, fallbackIdx) {
+      const normalized = headers.map(h => String(h || '').replace(/\s+/g, '').toLowerCase());
+      for (const name of candidates) {
+        const target = name.replace(/\s+/g, '').toLowerCase();
+        const found = normalized.findIndex(h => h.includes(target));
+        if (found !== -1) return found;
+      }
+      return fallbackIdx;
+    }
+
+    async function loadSheetData() {
+      try {
+        const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network response not ok');
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) throw new Error('Empty sheet');
+
+        const headers = rows[0];
+        const idxPoster = findColumnIndex(headers, ['宣傳圖', '海報', 'poster'], 0);
+        const idxTitle = findColumnIndex(headers, ['劇名', '片名', 'title'], 1);
+        const idxEpisodes = findColumnIndex(headers, ['最新集數', '集數', 'episodes'], 2);
+        const idxUpdateDate = findColumnIndex(headers, ['更新日期', '日期', 'date'], 3);
+        const idxSynopsis = findColumnIndex(headers, ['簡介', 'synopsis'], 4);
+        const idxTopBottom = findColumnIndex(headers, ['攻受標籤', '攻受'], -1);
+        const idxGenre = findColumnIndex(headers, ['劇類標籤', '劇類'], -1);
+        const idxRating = findColumnIndex(headers, ['星等', '評分', 'rating'], -1);
+        const idxReview = findColumnIndex(headers, ['個人感想', '感想', 'review'], 5);
+        const idxWatchUrl = findColumnIndex(headers, ['觀看平台連結', '連結', 'watch'], 6);
+        const idxCreator = findColumnIndex(headers, ['社群', '作者', 'creator'], 7);
+        const idxRecordedDate = findColumnIndex(headers, ['收錄日期', 'recorded'], 8);
+        const idxThreadsUrl = findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threadsurl', 'threads'], -1);
+
+        const parsed = rows.slice(1).map((cols, idx) => {
+          const title = cols[idxTitle] || '';
+          if (!title) return null;
+
+          // 嚴格僅從「攻受標籤」與「劇類標籤」兩欄擷取標籤
+          const topBottomTags = idxTopBottom >= 0 ? parseTagField(cols[idxTopBottom]) : [];
+          const genreTags = idxGenre >= 0 ? parseTagField(cols[idxGenre]) : [];
+          const rating = idxRating >= 0 ? cols[idxRating] : '';
+          const rawThreadsUrl = idxThreadsUrl >= 0 ? cols[idxThreadsUrl] : '';
+
+          return {
+            id: `sheet-${idx}`,
+            poster: formatSafeUrl(cols[idxPoster]) !== '#'
+              ? cols[idxPoster]
+              : DEFAULT_POSTER_SVG,
+            title,
+            episodes: cols[idxEpisodes] || '更新中',
+            updateDate: cols[idxUpdateDate] || '',
+            rating,
+            synopsis: cols[idxSynopsis] || '',
+            topBottomTags,
+            genreTags,
+            review: cols[idxReview] || '',
+            watchUrl: formatSafeUrl(cols[idxWatchUrl]) !== '#' ? cols[idxWatchUrl] : '#',
+            creator: cols[idxCreator] || '未標註',
+            recordedDate: cols[idxRecordedDate] || cols[idxUpdateDate] || '',
+            threadsUrl: formatSafeUrl(rawThreadsUrl) !== '#' ? rawThreadsUrl : THREADS_PROFILE_URL,
+          };
+        }).filter(Boolean);
+
+        if (parsed.length > 0) {
+          dramas = parsed;
+          elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span><span>已同步</span>`;
+          renderAll();
+        }
+      } catch (err) {
+        elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span><span>離線備援</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 4. 篩選與資料計算
+    // =========================================================================
+    function getAllUniqueTags() {
+      const seen = new Set();
+      const ordered = [];
+      dramas.forEach(d => {
+        const combined = [
+          ...(Array.isArray(d.topBottomTags) ? d.topBottomTags : parseTagField(d.topBottomTags)),
+          ...(Array.isArray(d.genreTags) ? d.genreTags : parseTagField(d.genreTags)),
+        ];
+        combined.forEach(tag => {
+          const clean = String(tag || '').trim();
+          if (!clean) return;
+          const normalized = clean.startsWith('#') ? clean : `#${clean}`;
+          if (!seen.has(normalized)) {
+            seen.add(normalized);
+            ordered.push(normalized);
+          }
+        });
       });
-      return Array.from(set);
+      return ['全部', ...ordered];
     }
 
-    function renderTagBar() {
-      const container = document.getElementById('tagList');
-      container.innerHTML = getAllTags()
-        .map((tag) => `<button class="tag-pill ${selectedTag === tag ? 'active' : ''}" onclick="selectTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`)
+    function getFilteredDramas() {
+      const q = searchQuery.trim().toLowerCase();
+      return dramas.filter(d => {
+        const tags = [
+          ...(Array.isArray(d.topBottomTags) ? d.topBottomTags : parseTagField(d.topBottomTags)),
+          ...(Array.isArray(d.genreTags) ? d.genreTags : parseTagField(d.genreTags)),
+        ];
+        const matchTag = selectedTag === '全部' || tags.includes(selectedTag);
+        if (!matchTag) return false;
+        if (!q) return true;
+        const haystack = [d.title, d.episodes, d.synopsis, d.review, d.creator, ...tags].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    // =========================================================================
+    // 5. 渲染函式
+    // =========================================================================
+    function renderTags() {
+      const tags = getAllUniqueTags();
+      elTagList.innerHTML = tags.map(tag => {
+        const active = tag === selectedTag;
+        return `
+          <button
+            data-tag="${escapeHtml(tag)}"
+            class="tag-pill shrink-0 rounded-full font-medium border transition-colors tap-active ${
+              active
+                ? 'bg-ink text-white border-ink'
+                : 'bg-surface text-charcoal border-line hover:bg-neutral-200'
+            }"
+          >${escapeHtml(tag)}</button>
+        `;
+      }).join('');
+
+      elTagList.querySelectorAll('.tag-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTag = btn.dataset.tag;
+          renderTags();
+          renderFilteredViews();
+        });
+      });
+
+      if (tagsExpanded) {
+        elTagList.classList.remove('tags-collapsed');
+        elToggleTagsBtn.textContent = '收合 <';
+      } else {
+        elTagList.classList.add('tags-collapsed');
+        elToggleTagsBtn.textContent = '看更多 >';
+      }
+    }
+
+    function renderThreadsCarousel(list) {
+      const container = document.getElementById('threads-carousel');
+      const items = list.slice(0, 6);
+      if (items.length === 0) {
+        container.innerHTML = `<div class="w-full py-6 text-center text-xs text-muted bg-surface rounded-2xl border border-line">沒有符合條件的貼文</div>`;
+        return;
+      }
+      container.innerHTML = items.map(d => {
+        const stars = formatSolidStars(d.rating);
+        const threadsHref = getThreadsUrl(d);
+        return `
+          <article data-detail="${escapeHtml(d.id)}" class="card snap-start shrink-0 w-[86%] sm:w-[78%] bg-white border border-line rounded-2xl p-3.5 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0">喵</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-ink truncate">@meowball2026</div>
+                  </div>
+                </div>
+                <span class="text-xs text-muted px-1">•••</span>
+              </div>
+
+              <p class="review-text text-charcoal leading-relaxed whitespace-pre-line line-clamp-3 mb-2.5">${escapeHtml(d.review || d.synopsis)}</p>
+
+              <div class="flex items-center gap-2.5 p-2 rounded-xl bg-surface border border-line">
+                <img
+                  src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
+                  alt="${escapeHtml(d.title)}"
+                  onerror="this.src=DEFAULT_POSTER_SVG"
+                  class="w-12 h-16 object-cover rounded-lg border border-line shrink-0 bg-neutral-200"
+                />
+                <div class="min-w-0 flex-1">
+                  <h3 class="card-title font-bold text-ink truncate">${escapeHtml(d.title)}</h3>
+                  ${stars ? `<div class="stars text-ink mt-0.5">${escapeHtml(stars)}</div>` : ''}
+                  <div class="card-meta text-muted truncate mt-0.5">${escapeHtml(d.episodes)} · ${escapeHtml(d.creator || '未標註')}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-line flex items-center justify-between gap-1.5 font-medium">
+              <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-lg bg-ink text-white hover:bg-charcoal transition-colors tap-active">前往觀看</a>
+              <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-lg bg-surface text-ink border border-line hover:bg-neutral-200 transition-colors tap-active">去脆留言</a>
+              <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(d.watchUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-lg bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderUpdatesList(list) {
+      const container = document.getElementById('updates-list');
+      const items = list.slice(0, 6);
+      container.innerHTML = items.map(d => `
+        <div class="update-row flex items-center gap-2.5 p-2.5 bg-surface border border-line rounded-xl">
+          <img
+            src="${escapeHtml(d.poster)}"
+            alt="${escapeHtml(d.title)}"
+            onerror="this.src='https://placehold.co/60x60/181818/ffffff?text=BL'"
+            class="h-[30px] w-[30px] rounded-md object-cover border border-line shrink-0"
+          />
+          <div class="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2">
+            <span class="font-bold text-ink truncate max-w-[160px]">${escapeHtml(d.title)}</span>
+            <span class="text-charcoal truncate">${escapeHtml(d.episodes)}</span>
+            <span class="text-muted text-sm">${escapeHtml(d.updateDate)}</span>
+          </div>
+          <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" class="action-btn shrink-0 rounded-lg border border-ink bg-white text-ink font-medium hover:bg-ink hover:text-white transition-colors tap-active">前往觀看</a>
+        </div>
+      `).join('');
+    }
+
+    function renderScheduleList() {
+      const container = document.getElementById('schedule-list');
+      const items = DEFAULT_SCHEDULES.slice(0, 6);
+      container.innerHTML = items.map(s => `
+        <li class="forecast-item py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 truncate">
+            <span class="font-semibold text-ink">${escapeHtml(s.title)}</span>
+            <span class="text-muted mx-1.5">·</span>
+            <span class="text-charcoal">${escapeHtml(s.episode)}</span>
+          </div>
+          <span class="text-sm text-muted shrink-0 font-mono">${escapeHtml(s.date)}</span>
+        </li>
+      `).join('');
+    }
+
+    function buildDramaCardHtml(d, isCarousel = false) {
+      const topBottomHtml = (d.topBottomTags || [])
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-surface border border-line text-[10px] text-charcoal">${escapeHtml(t)}</span>`)
         .join('');
-    }
-
-    function getFilteredItems() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      return items.filter((item) => {
-        const allItemTags = [...(item.coupleTags || []), ...(item.genreTags || [])];
-        const tagMatch = !selectedTag || allItemTags.includes(selectedTag);
-        const hay = [item.title, item.synopsis, item.review, item.creator, ...allItemTags].join(' ').toLowerCase();
-        return tagMatch && (!q || hay.includes(q));
-      });
-    }
-
-    function renderCardHtml(item, index) {
-      const stars = formatStars(item.rating);
-      const tags = [...(item.coupleTags || []), ...(item.genreTags || [])];
-      const threadsHref = item.threadsUrl || THREADS_HOME;
-      const watchHref = item.watchUrl || 'https://www.youtube.com/';
-      const posterSrc = item.poster || DEFAULT_POSTER;
+      const genreHtml = (d.genreTags || [])
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-white border border-line text-[10px] text-muted">${escapeHtml(t)}</span>`)
+        .join('');
+      const stars = formatSolidStars(d.rating);
+      const threadsHref = getThreadsUrl(d);
 
       return `
-        <article class="card" onclick="openDetailModal(${index})">
-          <img class="card-poster" src="${escapeHtml(posterSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${DEFAULT_POSTER}'" />
-          <div class="card-body">
-            <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            <div class="card-meta">
-              ${escapeHtml(item.episodes || '')} ${item.updateDate ? `(${escapeHtml(item.updateDate)})` : ''}
-              ${stars ? `<span class="stars" style="margin-left:8px;">${stars}</span>` : ''}
+        <article
+          data-detail="${escapeHtml(d.id)}"
+          class="card ${isCarousel ? 'snap-start shrink-0 w-[86%] sm:w-[76%]' : 'w-full'} bg-white border border-line rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors"
+        >
+          <div class="p-3.5">
+            <div class="flex gap-3">
+              <img
+                src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
+                alt="${escapeHtml(d.title)}"
+                onerror="this.src=DEFAULT_POSTER_SVG"
+                class="w-20 h-28 object-cover rounded-xl border border-line shrink-0 bg-neutral-200"
+              />
+              <div class="min-w-0 flex-1">
+                <h3 class="card-title font-bold text-ink leading-snug truncate">${escapeHtml(d.title)}</h3>
+                <div class="card-meta text-charcoal mt-0.5">
+                  ${escapeHtml(d.episodes)}
+                  ${formatUpdateDateOnly(d.updateDate) ? `<div class="text-muted text-sm">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</div>` : ''}
+                </div>
+                <div class="card-meta text-muted truncate">作者：${escapeHtml(d.creator || '未標註')}</div>
+                ${stars ? `<div class="stars text-ink mt-1">${escapeHtml(stars)}</div>` : ''}
+                <p class="card-meta text-muted leading-relaxed line-clamp-2 mt-1.5">${escapeHtml(d.synopsis)}</p>
+              </div>
             </div>
-            ${item.synopsis ? `<p class="card-synopsis">${escapeHtml(item.synopsis)}</p>` : ''}
-            <div class="card-tags">${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>
-            ${item.review ? `<p class="card-review">${escapeHtml(item.review)}</p>` : ''}
-            <div class="card-footer-meta">${item.creator ? `社群：${escapeHtml(item.creator)}` : ''}</div>
-            <div class="card-actions" onclick="event.stopPropagation()">
-              <a class="action-btn primary" href="${escapeHtml(watchHref)}" target="_blank" rel="noopener">前往觀看</a>
-              <a class="action-btn" href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener">去脆留言</a>
-              <button class="action-btn" onclick="shareItem(${index})">分享</button>
-            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-3">${topBottomHtml}${genreHtml}</div>
+
+            ${d.review ? `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-surface border border-line">
+              <p class="review-text text-charcoal leading-relaxed whitespace-pre-line line-clamp-3">${escapeHtml(d.review)}</p>
+            </div>` : ''}
+          </div>
+
+          <div class="px-3.5 py-2.5 border-t border-line bg-surface/50 flex items-center gap-2 font-medium">
+            <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-xl bg-ink text-white hover:bg-charcoal transition-colors tap-active">前往觀看</a>
+            <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-xl bg-white text-ink border border-line hover:bg-neutral-100 transition-colors tap-active">去脆留言</a>
+            <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(d.watchUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-xl bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
           </div>
         </article>
       `;
     }
 
-    function renderViews() {
-      const container = document.getElementById('viewContainer');
-      const filtered = getFilteredItems();
+    function renderFilteredViews() {
+      const list = getFilteredDramas();
+      const totalBadge = document.getElementById('total-count-badge');
+      if (totalBadge) totalBadge.textContent = dramas.length;
+      const allCount = document.getElementById('all-filtered-count');
+      if (allCount) allCount.textContent = `共 ${list.length} 部`;
 
-      if (currentTab === 'all') {
-        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">全部片單</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><div class="cards-grid">${filtered.map((item, i) => renderCardHtml(item, i)).join('') || '<p>沒有符合條件的片單。</p>'}</div></section>`;
-        return;
-      }
-      if (currentTab === 'watchlist') {
-        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">待看清單</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><ul class="plain-list">${WATCHLIST.map((w) => `<li><strong>${escapeHtml(w.title)}</strong>｜${escapeHtml(w.episodes)}｜${escapeHtml(w.platform)}</li>`).join('')}</ul></section>`;
-        return;
-      }
-      if (currentTab === 'wiki') {
-        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">小知識</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><ul class="plain-list">${WIKI_ITEMS.map((w) => `<li><strong>${escapeHtml(w.term)}</strong><br />${escapeHtml(w.desc)}</li>`).join('')}</ul></section>`;
-        return;
-      }
-      if (currentTab === 'special') {
-        const specials = filtered.filter((i) => i.specialTag);
-        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">特別推</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><div class="cards-grid">${specials.map((item, i) => renderCardHtml(item, i)).join('') || '<p>目前沒有特別推作品。</p>'}</div></section>`;
-        return;
-      }
+      renderThreadsCarousel(list);
+      renderUpdatesList(list);
 
-      const feedItems = filtered.slice(0, 6);
-      const todayUpdates = items.filter((i) => i.isTodayUpdate);
-      const forecasts = items.map((i) => i.forecast).filter(Boolean).slice(0, 6);
-      const wallCards = filtered.slice(0, 6);
+      const homeCarousel = document.getElementById('home-cards-carousel');
+      homeCarousel.innerHTML = list.length
+        ? list.slice(0, 6).map(d => buildDramaCardHtml(d, true)).join('')
+        : `<div class="w-full py-8 text-center text-xs text-muted bg-surface rounded-2xl border border-line">找不到符合的片單</div>`;
 
-      container.innerHTML = `
-        <section class="section">
-          <div class="section-head"><h2 class="section-title"></h2><button class="section-link" onclick="switchTab('all')">看更多 &gt;</button></div>
-          <div class="h-scroll">
-            ${feedItems.map((item, i) => {
-              const stars = formatStars(item.rating);
-              const threadsHref = item.threadsUrl || THREADS_HOME;
-              return `<div class="feed-item" onclick="openDetailModal(${i})"><div class="feed-top"><span>${escapeHtml(item.creator || '@meowball2026')}</span><span>${escapeHtml(item.updateDate || '')}</span></div><h3 class="feed-title">${escapeHtml(item.title)}</h3>${stars ? `<div class="stars" style="margin-bottom:6px;">${stars}</div>` : ''}<p class="card-review">${escapeHtml(item.review || item.synopsis || '')}</p><div class="card-actions" onclick="event.stopPropagation()"><a class="action-btn" href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener">去脆留言</a></div></div>`;
-            }).join('')}
-          </div>
-        </section>
+      const allGrid = document.getElementById('all-cards-grid');
+      allGrid.innerHTML = list.length
+        ? list.map(d => buildDramaCardHtml(d, false)).join('')
+        : `<div class="w-full py-10 text-center text-xs text-muted bg-surface rounded-2xl border border-line">找不到符合「${escapeHtml(searchQuery || selectedTag)}」的片單</div>`;
 
-        <section class="section">
-          <div class="section-head"><h2 class="section-title">🔥 追劇更新</h2></div>
-          <div class="update-list">
-            ${(todayUpdates.length ? todayUpdates : items.slice(0, 3)).map((item) => `<div class="update-row"><img class="update-thumb" src="${escapeHtml(item.poster || DEFAULT_POSTER)}" alt="" onerror="this.src='${DEFAULT_POSTER}'" /><div class="update-info"><div class="update-title">${escapeHtml(item.title)}</div><div class="update-meta">${escapeHtml(item.episodes || '')} ${item.updateDate ? `· ${escapeHtml(item.updateDate)}` : ''}</div></div><a class="action-btn" href="${escapeHtml(item.watchUrl || 'https://www.youtube.com/')}" target="_blank" rel="noopener">前往觀看</a></div>`).join('')}
-          </div>
-        </section>
-
-        <section class="section">
-          <div class="section-head"><h2 class="section-title">📌 更新預告<span class="section-sub">*以作者公告為準</span></h2><button class="section-link" onclick="switchTab('all')">看更多 &gt;</button></div>
-          <ul class="forecast-list">${forecasts.map((f) => `<li>${escapeHtml(f)}</li>`).join('') || '<li>暫無預告</li>'}</ul>
-        </section>
-
-        <section class="section">
-          <div class="section-head"><h2 class="section-title"></h2><button class="section-link" onclick="switchTab('all')">全部片單 &gt;</button></div>
-          <div class="h-scroll">${wallCards.map((item, i) => renderCardHtml(item, i)).join('')}</div>
-        </section>
-      `;
+      bindDynamicCardEvents();
     }
 
-    function openDetailModal(index) {
-      const list = getFilteredItems();
-      const item = list[index] || items[index];
-      if (!item) return;
-      const stars = formatStars(item.rating);
-      const tags = [...(item.coupleTags || []), ...(item.genreTags || [])];
-      const threadsHref = item.threadsUrl || THREADS_HOME;
-      document.getElementById('modalContent').innerHTML = `
-        <img class="card-poster" src="${escapeHtml(item.poster || DEFAULT_POSTER)}" alt="${escapeHtml(item.title)}" onerror="this.src='${DEFAULT_POSTER}'" />
-        <div class="card-body">
-          <h3 class="card-title">${escapeHtml(item.title)}</h3>
-          <div class="card-meta">${escapeHtml(item.episodes || '')} ${item.updateDate ? `(${escapeHtml(item.updateDate)})` : ''}${stars ? `<span class="stars" style="margin-left:8px;">${stars}</span>` : ''}</div>
-          ${item.synopsis ? `<p class="card-synopsis">${escapeHtml(item.synopsis)}</p>` : ''}
-          <div class="card-tags">${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>
-          ${item.review ? `<p class="card-review">${escapeHtml(item.review)}</p>` : ''}
-          <div class="card-footer-meta">${item.creator ? `社群：${escapeHtml(item.creator)}` : ''}</div>
-          <div class="card-actions">
-            <a class="action-btn primary" href="${escapeHtml(item.watchUrl || 'https://www.youtube.com/')}" target="_blank" rel="noopener">前往觀看</a>
-            <a class="action-btn" href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener">去脆留言</a>
+    function renderStaticTabs() {
+      document.getElementById('watchlist-items').innerHTML = WATCHLIST_DATA.map((item, idx) => `
+        <li class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
+          <div class="min-w-0">
+            <span class="text-muted mr-2 font-mono">${idx + 1}.</span>
+            <span class="font-semibold text-ink">${escapeHtml(item.title)}</span>
+          </div>
+          <div class="shrink-0 text-[11px] text-muted">
+            ${escapeHtml(item.episodes)} ｜ <span class="text-charcoal font-medium">${escapeHtml(item.platform)}</span>
+          </div>
+        </li>
+      `).join('');
+
+      document.getElementById('wiki-list').innerHTML = WIKI_DATA.map(w => `
+        <details class="group bg-white border border-line rounded-2xl overflow-hidden" open>
+          <summary class="px-4 py-3 text-sm font-bold text-ink cursor-pointer flex items-center justify-between list-none select-none">
+            <span>${escapeHtml(w.term)}</span>
+            <span class="text-xs text-muted group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="px-4 pb-3.5 text-xs text-charcoal leading-relaxed border-t border-line/60 pt-2.5">
+            ${escapeHtml(w.desc)}
+          </div>
+        </details>
+      `).join('');
+
+      document.getElementById('special-list').innerHTML = SPECIAL_COLLECTIONS.map(col => `
+        <div class="bg-white border border-line rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 bg-surface border-b border-line">
+            <h3 class="text-sm font-bold text-ink">${escapeHtml(col.category)}</h3>
+            <p class="text-[11px] text-muted mt-0.5">${escapeHtml(col.subtitle)}</p>
+          </div>
+          <ul class="divide-y divide-line">
+            ${col.items.map(it => `
+              <li class="px-4 py-3 flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-ink">${escapeHtml(it.title)}</div>
+                  <div class="text-[11px] text-charcoal mt-0.5">${escapeHtml(it.note)}</div>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-surface border border-line text-[10px] text-muted">${escapeHtml(it.platform)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function openDetailModal(dramaId) {
+      const d = dramas.find(item => item.id === dramaId);
+      if (!d) return;
+      const tagsHtml = [...(d.topBottomTags || []), ...(d.genreTags || [])]
+        .map(t => `<span class="px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-charcoal">${escapeHtml(t)}</span>`)
+        .join('');
+      const stars = formatSolidStars(d.rating);
+      const threadsHref = getThreadsUrl(d);
+
+      elModalBody.innerHTML = `
+        <div class="flex gap-3.5">
+          <img
+            src="${escapeHtml(d.poster)}"
+            alt="${escapeHtml(d.title)}"
+            onerror="this.src='https://placehold.co/320x420/181818/ffffff?text=AIBL'"
+            class="w-24 h-32 object-cover rounded-xl border border-line shrink-0"
+          />
+          <div class="min-w-0 flex-1">
+            <h3 class="text-base font-bold text-ink">${escapeHtml(d.title)}</h3>
+            <div class="text-xs text-charcoal mt-1">${escapeHtml(d.episodes)}</div>
+            ${formatUpdateDateOnly(d.updateDate) ? `<div class="text-[11px] text-muted">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</div>` : ''}
+            ${stars ? `<div class="text-sm text-ink mt-1 tracking-tight">${escapeHtml(stars)}</div>` : ''}
           </div>
         </div>
+
+        <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+
+        <div>
+          <h4 class="text-xs font-bold text-ink mb-1">簡介</h4>
+          <p class="text-xs text-charcoal leading-relaxed">${escapeHtml(d.synopsis)}</p>
+        </div>
+
+        ${d.review ? `
+        <div class="p-3 rounded-2xl bg-surface border border-line">
+          <p class="text-xs text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(d.review)}</p>
+        </div>` : ''}
+
+        <div class="flex items-center gap-2 pt-1">
+          <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-charcoal transition-colors">前往觀看</a>
+          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-white text-ink border border-line text-xs font-semibold hover:bg-surface transition-colors">去脆留言</a>
+          <button id="modal-share-btn" class="px-4 py-2.5 rounded-xl bg-surface text-charcoal border border-line text-xs font-semibold hover:bg-neutral-200 transition-colors">分享</button>
+        </div>
       `;
-      document.getElementById('detailModal').classList.add('open');
+
+      document.getElementById('modal-share-btn').addEventListener('click', () => {
+        handleShare(d.title, d.watchUrl);
+      });
+
+      elModal.classList.remove('hidden');
+      elModal.classList.add('flex');
     }
 
-    function closeModal(e) {
-      if (!e || e.target.id === 'detailModal') document.getElementById('detailModal').classList.remove('open');
+    function closeDetailModal() {
+      elModal.classList.add('hidden');
+      elModal.classList.remove('flex');
     }
 
-    async function shareItem(index) {
-      const item = items[index];
-      if (!item) return;
-      const shareText = `${item.title}（${item.episodes || ''}）${item.watchUrl || ''}`.trim();
-      if (navigator.share) {
-        try { await navigator.share({ title: item.title, text: shareText, url: item.watchUrl || location.href }); return; } catch (_) {}
+    function bindDynamicCardEvents() {
+      document.querySelectorAll('[data-detail]').forEach(el => {
+        el.onclick = () => openDetailModal(el.dataset.detail);
+      });
+      document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          handleShare(btn.dataset.shareTitle, btn.dataset.shareUrl);
+        };
+      });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['home', 'all', 'watchlist', 'wiki', 'special'].forEach(id => {
+        const view = document.getElementById(`view-${id}`);
+        if (view) view.classList.toggle('hidden', id !== tab);
+      });
+
+      const isMoreActive = ['watchlist', 'wiki', 'special'].includes(tab);
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `nav-btn shrink-0 rounded-full font-medium transition-colors tap-active ${
+          isActive
+            ? 'bg-ink text-white'
+            : 'bg-surface text-charcoal border border-line hover:bg-neutral-200'
+        }`;
+      });
+
+      const moreBtn = document.getElementById('more-menu-btn');
+      const moreDropdown = document.getElementById('more-menu-dropdown');
+      if (moreBtn) {
+        moreBtn.className = `nav-btn shrink-0 rounded-full font-medium transition-colors tap-active gap-1 ${
+          isMoreActive
+            ? 'bg-ink text-white'
+            : 'bg-surface text-charcoal border border-line hover:bg-neutral-200'
+        }`;
+        moreBtn.setAttribute('aria-expanded', 'false');
       }
-      if (navigator.clipboard) { await navigator.clipboard.writeText(shareText); alert('已複製分享內容'); }
+      if (moreDropdown) moreDropdown.classList.add('hidden');
+
+      document.querySelectorAll('.nav-dropdown-item').forEach(item => {
+        const active = item.dataset.tab === tab;
+        item.className = `nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] transition-colors ${
+          active ? 'bg-surface font-bold text-ink' : 'font-medium text-charcoal hover:bg-surface'
+        }`;
+      });
+
+      elSearchBar.classList.toggle('hidden', tab !== 'home' && tab !== 'all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function loadSheetData() {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
-      try {
-        const res = await fetch(url);
-        const text = await res.text();
-        const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
-        const cols = (json.table.cols || []).map((c) => (c.label || '').trim());
-        const rows = json.table.rows || [];
-        if (!rows.length) return;
-
-        const parsed = rows.map((row, idx) => {
-          const cells = row.c || [];
-          const val = (name) => { const i = cols.indexOf(name); return i >= 0 && cells[i] ? (cells[i].v ?? '') : ''; };
-          const title = String(val('劇名') || '').trim();
-          if (!title) return null;
-          return {
-            id: `row-${idx}`,
-            poster: String(val('宣傳圖') || '').trim(),
-            title,
-            episodes: String(val('最新集數') || val('集數') || '').trim(),
-            updateDate: String(val('更新日期') || '').trim(),
-            rating: val('星等'),
-            synopsis: String(val('簡介') || '').trim(),
-            coupleTags: splitTags(val('攻受標籤')),
-            genreTags: splitTags(val('劇類標籤')),
-            review: String(val('個人感想') || val('感想') || '').trim(),
-            watchUrl: String(val('觀看平台連結') || val('觀看連結') || '').trim(),
-            threadsUrl: String(val('脆貼文連結') || val('Threads連結') || '').trim(),
-            creator: String(val('社群') || val('作者') || '').trim(),
-            isTodayUpdate: String(val('當日更新') || '').trim() === '是',
-            forecast: String(val('更新預告') || '').trim(),
-            specialTag: String(val('特別推') || '').trim()
-          };
-        }).filter(Boolean);
-
-        if (parsed.length) items = parsed;
-      } catch (_) {}
+    function renderAll() {
+      renderTags();
+      renderScheduleList();
+      renderFilteredViews();
+      renderStaticTabs();
     }
 
-    (async function init() {
-      await loadSheetData();
-      renderTagBar();
-      renderViews();
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    })();
+    // =========================================================================
+    // 6. 事件綁定與初始化
+    // =========================================================================
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    const elMoreBtn = document.getElementById('more-menu-btn');
+    const elMoreDropdown = document.getElementById('more-menu-dropdown');
+    if (elMoreBtn && elMoreDropdown) {
+      elMoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = elMoreDropdown.classList.contains('hidden');
+        elMoreDropdown.classList.toggle('hidden', !willOpen);
+        elMoreBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+      document.addEventListener('click', (e) => {
+        if (!elMoreDropdown.contains(e.target) && !elMoreBtn.contains(e.target)) {
+          elMoreDropdown.classList.add('hidden');
+          elMoreBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+
+    elSearchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      elClearSearch.classList.toggle('hidden', !searchQuery);
+      renderFilteredViews();
+    });
+
+    elClearSearch.addEventListener('click', () => {
+      searchQuery = '';
+      elSearchInput.value = '';
+      elClearSearch.classList.add('hidden');
+      renderFilteredViews();
+    });
+
+    elToggleTagsBtn.addEventListener('click', () => {
+      tagsExpanded = !tagsExpanded;
+      renderTags();
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeDetailModal);
+    elModal.addEventListener('click', (e) => {
+      if (e.target === elModal) closeDetailModal();
+    });
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+    loadSheetData();
   </script>
 </body>
 </html>
