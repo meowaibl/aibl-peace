@@ -414,6 +414,8 @@
     // =========================================================================
     const SHEET_ID = '1hd4XDthFYJGpxCmjfUdwohKHo1qF0HsncgG-E2zvXTc';
     const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+    const WIKI_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('小知識')}`;
+    const SCHEDULE_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('更新預告')}`;
     const THREADS_PROFILE_URL = 'https://www.threads.com/@meowball2026?hl=zh-tw';
     const DEFAULT_POSTER_SVG =
       "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 420'%3E%3Crect width='320' height='420' fill='%23181818'/%3E%3Crect x='16' y='16' width='288' height='388' rx='18' fill='none' stroke='%23444' stroke-width='2'/%3E%3Ctext x='160' y='205' text-anchor='middle' fill='%23ffffff' font-size='28' font-family='sans-serif' font-weight='700'%3EAIBL%3C/text%3E%3Ctext x='160' y='238' text-anchor='middle' fill='%23aaaaaa' font-size='14' font-family='sans-serif'%3E%E5%96%B5%E5%96%B5%E7%9C%8B%E5%8A%87%3C/text%3E%3C/svg%3E";
@@ -540,6 +542,8 @@
     // 2. 全域狀態管理
     // =========================================================================
     let dramas = [...DEFAULT_DRAMAS];
+    let schedules = [...DEFAULT_SCHEDULES];
+    let wikiItems = [...WIKI_DATA];
     let activeTab = 'home';
     let searchQuery = '';
     let selectedTag = '全部';
@@ -760,6 +764,66 @@
       }
     }
 
+    async function loadWikiData() {
+      try {
+        const res = await fetch(WIKI_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network response not ok');
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) return;
+
+        const headers = rows[0];
+        const idxTitle = findColumnIndex(headers, ['標題', '名詞', 'title'], 0);
+        const idxDesc = findColumnIndex(headers, ['解說', '說明', 'desc'], 1);
+
+        const parsed = rows.slice(1).map((cols) => {
+          const term = (cols[idxTitle] || '').trim();
+          const desc = (cols[idxDesc] || '').trim();
+          if (!term) return null;
+          return { term, desc };
+        }).filter(Boolean);
+
+        if (parsed.length > 0) {
+          wikiItems = parsed;
+          renderStaticTabs();
+        }
+      } catch (err) {
+        // 讀取失敗時保留預設小知識備援資料
+      }
+    }
+
+    async function loadScheduleData() {
+      try {
+        const res = await fetch(SCHEDULE_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network response not ok');
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) return;
+
+        const headers = rows[0];
+        const idxTitle = findColumnIndex(headers, ['劇名', '片名', 'title'], 0);
+        const idxEpisode = findColumnIndex(headers, ['更新集數', '集數', 'episode'], 1);
+        const idxDate = findColumnIndex(headers, ['更新日期', '日期', 'date'], 2);
+
+        const parsed = rows.slice(1).map((cols) => {
+          const title = (cols[idxTitle] || '').trim();
+          if (!title) return null;
+          return {
+            title,
+            episode: (cols[idxEpisode] || '').trim(),
+            date: (cols[idxDate] || '').trim(),
+          };
+        }).filter(Boolean);
+
+        if (parsed.length > 0) {
+          schedules = parsed;
+          renderScheduleList();
+        }
+      } catch (err) {
+        // 讀取失敗時保留預設更新預告備援資料
+      }
+    }
+
     // =========================================================================
     // 4. 篩選與資料計算
     // =========================================================================
@@ -908,7 +972,7 @@
 
     function renderScheduleList() {
       const container = document.getElementById('schedule-list');
-      const items = DEFAULT_SCHEDULES.slice(0, 6);
+      const items = schedules.slice(0, 6);
       container.innerHTML = items.map(s => `
         <li class="forecast-item py-3 flex items-center justify-between gap-2">
           <div class="min-w-0 truncate">
@@ -1009,13 +1073,13 @@
         </li>
       `).join('');
 
-      document.getElementById('wiki-list').innerHTML = WIKI_DATA.map(w => `
+      document.getElementById('wiki-list').innerHTML = wikiItems.map(w => `
         <details class="group bg-white border border-line rounded-2xl overflow-hidden" open>
           <summary class="px-4 py-3 text-sm font-bold text-ink cursor-pointer flex items-center justify-between list-none select-none">
             <span>${escapeHtml(w.term)}</span>
             <span class="text-xs text-muted group-open:rotate-180 transition-transform">▾</span>
           </summary>
-          <div class="px-4 pb-3.5 text-xs text-charcoal leading-relaxed border-t border-line/60 pt-2.5">
+          <div class="px-4 pb-3.5 text-xs text-charcoal leading-relaxed border-t border-line/60 pt-2.5 whitespace-pre-line">
             ${escapeHtml(w.desc)}
           </div>
         </details>
@@ -1217,6 +1281,8 @@
 
     renderAll();
     loadSheetData();
+    loadWikiData();
+    loadScheduleData();
   </script>
 </body>
 </html>
