@@ -6,26 +6,22 @@
   <meta name="theme-color" content="#111111" />
   <meta name="description" content="AIBL和平獎（喵喵看劇）— 個人 AI BL 觀後記錄、片單卡片牆與動態分享。" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23ffffff' font-family='sans-serif'%3EBL%3C/text%3E%3C/svg%3E" />
   <title>AIBL和平獎 — 喵喵看劇</title>
   <style>
-    /*
-      GitHub Pages 部署提醒：
-      請將本檔命名為 index.html，並與同目錄的 manifest.json、sw.js 放在同一個儲存庫根目錄。
-    */
     :root {
       --font-base: 18px;
-      --bg: #f6f6f5;
+      --bg: #ececec;
+      --frame-bg: #f6f6f5;
       --surface: #ffffff;
-      --surface-soft: #efefef;
+      --surface-soft: #e6e6e4;
       --ink: #111111;
-      --muted: #5e5e5e;
-      --border: #dcdcdc;
-      --radius: 14px;
+      --muted: #5c5c5c;
+      --border: #d4d4d2;
+      --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -38,17 +34,18 @@
       -webkit-text-size-adjust: 100%;
     }
 
-    a {
-      color: var(--ink);
-    }
+    a { color: var(--ink); }
 
     .app {
-      max-width: 720px;
+      max-width: 540px;
+      min-height: 100dvh;
       margin: 0 auto;
       padding: 16px 14px 40px;
+      background: var(--frame-bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
     }
 
-    /* 頁首與導覽 */
     .site-header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -89,11 +86,10 @@
       gap: 8px;
     }
 
-    .nav-btn,
-    .action-btn {
+    .nav-btn, .action-btn {
       font-size: 0.85rem;
-      min-height: 36px;
-      padding: 6px 12px;
+      min-height: 38px;
+      padding: 6px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -107,36 +103,31 @@
       white-space: nowrap;
     }
 
-    .nav-btn.active,
-    .action-btn.primary {
+    .nav-btn.active, .action-btn.primary {
       background: var(--ink);
       color: var(--surface);
       border-color: var(--ink);
     }
 
-    .nav-more-wrap {
-      position: relative;
-    }
+    .nav-more-wrap { position: relative; }
 
     .nav-more-menu {
       display: none;
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
-      min-width: 132px;
+      min-width: 136px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
       padding: 6px;
       z-index: 60;
       flex-direction: column;
       gap: 4px;
     }
 
-    .nav-more-menu.open {
-      display: flex;
-    }
+    .nav-more-menu.open { display: flex; }
 
     .nav-more-menu .nav-btn {
       width: 100%;
@@ -146,11 +137,8 @@
       background: transparent;
     }
 
-    .nav-more-menu .nav-btn:hover {
-      background: var(--surface-soft);
-    }
+    .nav-more-menu .nav-btn:hover { background: var(--surface-soft); }
 
-    /* 搜尋與標籤列 */
     .search-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -164,30 +152,16 @@
       min-height: 44px;
       font-size: 1rem;
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--frame-bg);
       color: var(--ink);
       margin-bottom: 10px;
     }
 
-    .tag-bar {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .tag-list.collapsed {
-      max-height: 80px;
-      overflow: hidden;
-    }
+    .tag-bar { display: flex; align-items: flex-start; gap: 8px; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .tag-list.collapsed { max-height: 82px; overflow: hidden; }
 
     .tag-pill {
       font-size: 0.85rem;
@@ -219,7 +193,6 @@
       flex-shrink: 0;
     }
 
-    /* 區塊 */
     .section {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -236,18 +209,8 @@
       margin-bottom: 12px;
     }
 
-    .section-title {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .section-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-left: 8px;
-      font-weight: 400;
-    }
+    .section-title { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .section-sub { font-size: 0.85rem; color: var(--muted); margin-left: 8px; font-weight: 400; }
 
     .section-link {
       font-size: 0.9rem;
@@ -260,7 +223,6 @@
       padding: 0;
     }
 
-    /* 橫向滑動列 */
     .h-scroll {
       display: flex;
       gap: 12px;
@@ -270,12 +232,12 @@
     }
 
     .feed-item {
-      flex: 0 0 84%;
+      flex: 0 0 88%;
       scroll-snap-align: start;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      background: var(--bg);
+      background: var(--frame-bg);
       cursor: pointer;
     }
 
@@ -289,24 +251,10 @@
       margin-bottom: 8px;
     }
 
-    .feed-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
+    .feed-title { font-size: 1.18rem; font-weight: 700; margin: 0 0 6px; }
+    .stars { font-size: 1.1rem; letter-spacing: 2px; color: var(--ink); }
 
-    .stars {
-      font-size: 1.1rem;
-      letter-spacing: 2px;
-      color: var(--ink);
-    }
-
-    /* 追劇更新 */
-    .update-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .update-list { display: flex; flex-direction: column; gap: 10px; }
 
     .update-row {
       display: flex;
@@ -314,13 +262,13 @@
       gap: 10px;
       padding: 8px 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
+      border-radius: 12px;
+      background: var(--frame-bg);
       font-size: 1rem;
     }
 
     .update-thumb {
-      width: 44px;
+      width: 46px;
       height: 30px;
       object-fit: cover;
       border-radius: 6px;
@@ -328,53 +276,24 @@
       background: var(--surface-soft);
     }
 
-    .update-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .update-info { flex: 1; min-width: 0; }
+    .update-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .update-meta { font-size: 0.85rem; color: var(--muted); }
 
-    .update-title {
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .forecast-list { margin: 0; padding-left: 18px; font-size: 1rem; }
+    .forecast-list li { margin-bottom: 6px; }
 
-    .update-meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* 更新預告 */
-    .forecast-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 1rem;
-    }
-
-    .forecast-list li {
-      margin-bottom: 6px;
-    }
-
-    /* 片單卡片 */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 
     .card {
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--frame-bg);
       cursor: pointer;
     }
 
-    .h-scroll .card {
-      flex: 0 0 86%;
-      scroll-snap-align: start;
-    }
+    .h-scroll .card { flex: 0 0 90%; scroll-snap-align: start; }
 
     .card-poster {
       width: 100%;
@@ -384,35 +303,11 @@
       background: var(--surface-soft);
     }
 
-    .card-body {
-      padding: 14px;
-    }
-
-    .card-title {
-      margin: 0 0 4px;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .card-meta {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .card-synopsis,
-    .card-review {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      white-space: pre-line;
-    }
-
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .card-body { padding: 14px; }
+    .card-title { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; }
+    .card-meta { font-size: 0.92rem; color: var(--muted); margin-bottom: 8px; }
+    .card-synopsis, .card-review { margin: 0 0 8px; font-size: 1rem; white-space: pre-line; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 
     .mini-tag {
       font-size: 0.82rem;
@@ -422,55 +317,27 @@
       border: 1px solid var(--border);
     }
 
-    .card-footer-meta {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
+    .card-footer-meta { font-size: 0.9rem; color: var(--muted); margin-bottom: 10px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .plain-list li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--frame-bg); }
 
-    /* 列表與分頁 */
-    .plain-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .plain-list li {
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-    }
-
-    /* 詳情彈窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.58);
       z-index: 100;
       padding: 18px;
       overflow-y: auto;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-    }
+    .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
 
     .modal-dialog {
       width: 100%;
-      max-width: 640px;
+      max-width: 540px;
       background: var(--surface);
       border-radius: var(--radius);
       overflow: hidden;
@@ -480,15 +347,14 @@
 
     .modal-close {
       width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
+      padding: 13px;
+      font-size: 1rem;
       background: var(--ink);
       color: var(--surface);
       border: none;
       cursor: pointer;
     }
 
-    /* 頁尾 */
     .site-footer {
       font-size: 0.78rem;
       text-align: center;
@@ -497,9 +363,7 @@
       padding: 12px 8px 4px;
     }
 
-    .footer-copyright {
-      margin-top: 8px;
-    }
+    .footer-copyright { margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -557,6 +421,8 @@
   <script>
     const SHEET_ID = '1hd4XDthFYJGpxCmjfUdwohKHo1qF0HsncgG-E2zvXTc';
     const THREADS_HOME = 'https://www.threads.com/@meowball2026?hl=zh-tw';
+    const DEFAULT_POSTER =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23202020'/%3E%3Crect x='24' y='24' width='752' height='402' rx='18' fill='none' stroke='%23555555' stroke-width='2'/%3E%3Ctext x='400' y='215' text-anchor='middle' fill='%23f4f4f4' font-size='44' font-family='sans-serif' letter-spacing='6'%3EAIBL%E5%92%8C%E5%B9%B3%E7%8D%8E%3C/text%3E%3Ctext x='400' y='265' text-anchor='middle' fill='%23a6a6a6' font-size='24' font-family='sans-serif'%3E%E5%96%B5%E5%96%B5%E7%9C%8B%E5%8A%87%3C/text%3E%3C/svg%3E";
 
     const FALLBACK_ITEMS = [
       {
@@ -652,18 +518,12 @@
 
     function formatStars(rating) {
       if (rating === null || rating === undefined || rating === '') return '';
-      if (typeof rating === 'number') {
-        const count = Math.max(0, Math.min(10, Math.floor(rating)));
-        return '★'.repeat(count);
-      }
+      if (typeof rating === 'number') return '★'.repeat(Math.max(0, Math.min(10, Math.floor(rating))));
       const str = String(rating).trim();
       const starMatches = str.match(/★/g);
       if (starMatches) return '★'.repeat(starMatches.length);
       const num = parseFloat(str);
-      if (!Number.isNaN(num)) {
-        const count = Math.max(0, Math.min(10, Math.floor(num)));
-        return '★'.repeat(count);
-      }
+      if (!Number.isNaN(num)) return '★'.repeat(Math.max(0, Math.min(10, Math.floor(num))));
       return '';
     }
 
@@ -676,38 +536,24 @@
     }
 
     function splitTags(raw = '') {
-      return String(raw)
-        .split(/[,，、/#|\s]+/)
-        .map((t) => t.replace(/^#/, '').trim())
-        .filter(Boolean);
+      return String(raw).split(/[,，、/#|\s]+/).map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
     }
 
-    function toggleMoreMenu(e) {
-      e.stopPropagation();
-      document.getElementById('moreMenu').classList.toggle('open');
-    }
-
-    function closeMoreMenu() {
-      document.getElementById('moreMenu').classList.remove('open');
-    }
-
+    function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('moreMenu').classList.toggle('open'); }
+    function closeMoreMenu() { document.getElementById('moreMenu').classList.remove('open'); }
     document.addEventListener('click', () => closeMoreMenu());
 
     function switchTab(tab) {
       currentTab = tab;
-      document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
+      document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tab));
       renderViews();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function toggleTags() {
       tagsExpanded = !tagsExpanded;
-      const list = document.getElementById('tagList');
-      const btn = document.getElementById('tagToggleBtn');
-      list.classList.toggle('collapsed', !tagsExpanded);
-      btn.textContent = tagsExpanded ? '收合' : '看更多 >';
+      document.getElementById('tagList').classList.toggle('collapsed', !tagsExpanded);
+      document.getElementById('tagToggleBtn').textContent = tagsExpanded ? '收合' : '看更多 >';
     }
 
     function selectTag(tag) {
@@ -727,12 +573,8 @@
 
     function renderTagBar() {
       const container = document.getElementById('tagList');
-      const tags = getAllTags();
-      container.innerHTML = tags
-        .map(
-          (tag) =>
-            `<button class="tag-pill ${selectedTag === tag ? 'active' : ''}" onclick="selectTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`
-        )
+      container.innerHTML = getAllTags()
+        .map((tag) => `<button class="tag-pill ${selectedTag === tag ? 'active' : ''}" onclick="selectTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`)
         .join('');
     }
 
@@ -741,17 +583,8 @@
       return items.filter((item) => {
         const allItemTags = [...(item.coupleTags || []), ...(item.genreTags || [])];
         const tagMatch = !selectedTag || allItemTags.includes(selectedTag);
-        const hay = [
-          item.title,
-          item.synopsis,
-          item.review,
-          item.creator,
-          ...allItemTags
-        ]
-          .join(' ')
-          .toLowerCase();
-        const searchMatch = !q || hay.includes(q);
-        return tagMatch && searchMatch;
+        const hay = [item.title, item.synopsis, item.review, item.creator, ...allItemTags].join(' ').toLowerCase();
+        return tagMatch && (!q || hay.includes(q));
       });
     }
 
@@ -760,10 +593,11 @@
       const tags = [...(item.coupleTags || []), ...(item.genreTags || [])];
       const threadsHref = item.threadsUrl || THREADS_HOME;
       const watchHref = item.watchUrl || 'https://www.youtube.com/';
+      const posterSrc = item.poster || DEFAULT_POSTER;
 
       return `
         <article class="card" onclick="openDetailModal(${index})">
-          ${item.poster ? `<img class="card-poster" src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.title)}" loading="lazy" />` : ''}
+          <img class="card-poster" src="${escapeHtml(posterSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${DEFAULT_POSTER}'" />
           <div class="card-body">
             <h3 class="card-title">${escapeHtml(item.title)}</h3>
             <div class="card-meta">
@@ -771,13 +605,9 @@
               ${stars ? `<span class="stars" style="margin-left:8px;">${stars}</span>` : ''}
             </div>
             ${item.synopsis ? `<p class="card-synopsis">${escapeHtml(item.synopsis)}</p>` : ''}
-            <div class="card-tags">
-              ${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}
-            </div>
+            <div class="card-tags">${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>
             ${item.review ? `<p class="card-review">${escapeHtml(item.review)}</p>` : ''}
-            <div class="card-footer-meta">
-              ${item.creator ? `社群：${escapeHtml(item.creator)}` : ''}
-            </div>
+            <div class="card-footer-meta">${item.creator ? `社群：${escapeHtml(item.creator)}` : ''}</div>
             <div class="card-actions" onclick="event.stopPropagation()">
               <a class="action-btn primary" href="${escapeHtml(watchHref)}" target="_blank" rel="noopener">前往觀看</a>
               <a class="action-btn" href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener">去脆留言</a>
@@ -793,67 +623,23 @@
       const filtered = getFilteredItems();
 
       if (currentTab === 'all') {
-        container.innerHTML = `
-          <section class="section">
-            <div class="section-head">
-              <h2 class="section-title">全部片單</h2>
-              <button class="section-link" onclick="switchTab('home')">回首頁</button>
-            </div>
-            <div class="cards-grid">
-              ${filtered.map((item, i) => renderCardHtml(item, i)).join('') || '<p>沒有符合條件的片單。</p>'}
-            </div>
-          </section>
-        `;
+        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">全部片單</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><div class="cards-grid">${filtered.map((item, i) => renderCardHtml(item, i)).join('') || '<p>沒有符合條件的片單。</p>'}</div></section>`;
         return;
       }
-
       if (currentTab === 'watchlist') {
-        container.innerHTML = `
-          <section class="section">
-            <div class="section-head">
-              <h2 class="section-title">待看清單</h2>
-              <button class="section-link" onclick="switchTab('home')">回首頁</button>
-            </div>
-            <ul class="plain-list">
-              ${WATCHLIST.map((w) => `<li><strong>${escapeHtml(w.title)}</strong>｜${escapeHtml(w.episodes)}｜${escapeHtml(w.platform)}</li>`).join('')}
-            </ul>
-          </section>
-        `;
+        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">待看清單</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><ul class="plain-list">${WATCHLIST.map((w) => `<li><strong>${escapeHtml(w.title)}</strong>｜${escapeHtml(w.episodes)}｜${escapeHtml(w.platform)}</li>`).join('')}</ul></section>`;
         return;
       }
-
       if (currentTab === 'wiki') {
-        container.innerHTML = `
-          <section class="section">
-            <div class="section-head">
-              <h2 class="section-title">小知識</h2>
-              <button class="section-link" onclick="switchTab('home')">回首頁</button>
-            </div>
-            <ul class="plain-list">
-              ${WIKI_ITEMS.map((w) => `<li><strong>${escapeHtml(w.term)}</strong><br />${escapeHtml(w.desc)}</li>`).join('')}
-            </ul>
-          </section>
-        `;
+        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">小知識</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><ul class="plain-list">${WIKI_ITEMS.map((w) => `<li><strong>${escapeHtml(w.term)}</strong><br />${escapeHtml(w.desc)}</li>`).join('')}</ul></section>`;
         return;
       }
-
       if (currentTab === 'special') {
         const specials = filtered.filter((i) => i.specialTag);
-        container.innerHTML = `
-          <section class="section">
-            <div class="section-head">
-              <h2 class="section-title">特別推</h2>
-              <button class="section-link" onclick="switchTab('home')">回首頁</button>
-            </div>
-            <div class="cards-grid">
-              ${specials.map((item, i) => renderCardHtml(item, i)).join('') || '<p>目前沒有特別推作品。</p>'}
-            </div>
-          </section>
-        `;
+        container.innerHTML = `<section class="section"><div class="section-head"><h2 class="section-title">特別推</h2><button class="section-link" onclick="switchTab('home')">回首頁</button></div><div class="cards-grid">${specials.map((item, i) => renderCardHtml(item, i)).join('') || '<p>目前沒有特別推作品。</p>'}</div></section>`;
         return;
       }
 
-      // 首頁
       const feedItems = filtered.slice(0, 6);
       const todayUpdates = items.filter((i) => i.isTodayUpdate);
       const forecasts = items.map((i) => i.forecast).filter(Boolean).slice(0, 6);
@@ -861,68 +647,31 @@
 
       container.innerHTML = `
         <section class="section">
-          <div class="section-head">
-            <h2 class="section-title"></h2>
-            <button class="section-link" onclick="switchTab('all')">看更多 &gt;</button>
-          </div>
+          <div class="section-head"><h2 class="section-title"></h2><button class="section-link" onclick="switchTab('all')">看更多 &gt;</button></div>
           <div class="h-scroll">
             ${feedItems.map((item, i) => {
               const stars = formatStars(item.rating);
               const threadsHref = item.threadsUrl || THREADS_HOME;
-              return `
-                <div class="feed-item" onclick="openDetailModal(${i})">
-                  <div class="feed-top">
-                    <span>${escapeHtml(item.creator || '@meowball2026')}</span>
-                    <span>${escapeHtml(item.updateDate || '')}</span>
-                  </div>
-                  <h3 class="feed-title">${escapeHtml(item.title)}</h3>
-                  ${stars ? `<div class="stars" style="margin-bottom:6px;">${stars}</div>` : ''}
-                  <p class="card-review">${escapeHtml(item.review || item.synopsis || '')}</p>
-                  <div class="card-actions" onclick="event.stopPropagation()">
-                    <a class="action-btn" href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener">去脆留言</a>
-                  </div>
-                </div>
-              `;
+              return `<div class="feed-item" onclick="openDetailModal(${i})"><div class="feed-top"><span>${escapeHtml(item.creator || '@meowball2026')}</span><span>${escapeHtml(item.updateDate || '')}</span></div><h3 class="feed-title">${escapeHtml(item.title)}</h3>${stars ? `<div class="stars" style="margin-bottom:6px;">${stars}</div>` : ''}<p class="card-review">${escapeHtml(item.review || item.synopsis || '')}</p><div class="card-actions" onclick="event.stopPropagation()"><a class="action-btn" href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener">去脆留言</a></div></div>`;
             }).join('')}
           </div>
         </section>
 
         <section class="section">
-          <div class="section-head">
-            <h2 class="section-title">🔥 追劇更新</h2>
-          </div>
+          <div class="section-head"><h2 class="section-title">🔥 追劇更新</h2></div>
           <div class="update-list">
-            ${(todayUpdates.length ? todayUpdates : items.slice(0, 3)).map((item) => `
-              <div class="update-row">
-                ${item.poster ? `<img class="update-thumb" src="${escapeHtml(item.poster)}" alt="" />` : '<div class="update-thumb"></div>'}
-                <div class="update-info">
-                  <div class="update-title">${escapeHtml(item.title)}</div>
-                  <div class="update-meta">${escapeHtml(item.episodes || '')} ${item.updateDate ? `· ${escapeHtml(item.updateDate)}` : ''}</div>
-                </div>
-                <a class="action-btn" href="${escapeHtml(item.watchUrl || 'https://www.youtube.com/')}" target="_blank" rel="noopener">前往觀看</a>
-              </div>
-            `).join('')}
+            ${(todayUpdates.length ? todayUpdates : items.slice(0, 3)).map((item) => `<div class="update-row"><img class="update-thumb" src="${escapeHtml(item.poster || DEFAULT_POSTER)}" alt="" onerror="this.src='${DEFAULT_POSTER}'" /><div class="update-info"><div class="update-title">${escapeHtml(item.title)}</div><div class="update-meta">${escapeHtml(item.episodes || '')} ${item.updateDate ? `· ${escapeHtml(item.updateDate)}` : ''}</div></div><a class="action-btn" href="${escapeHtml(item.watchUrl || 'https://www.youtube.com/')}" target="_blank" rel="noopener">前往觀看</a></div>`).join('')}
           </div>
         </section>
 
         <section class="section">
-          <div class="section-head">
-            <h2 class="section-title">📌 更新預告<span class="section-sub">*以作者公告為準</span></h2>
-            <button class="section-link" onclick="switchTab('all')">看更多 &gt;</button>
-          </div>
-          <ul class="forecast-list">
-            ${forecasts.map((f) => `<li>${escapeHtml(f)}</li>`).join('') || '<li>暫無預告</li>'}
-          </ul>
+          <div class="section-head"><h2 class="section-title">📌 更新預告<span class="section-sub">*以作者公告為準</span></h2><button class="section-link" onclick="switchTab('all')">看更多 &gt;</button></div>
+          <ul class="forecast-list">${forecasts.map((f) => `<li>${escapeHtml(f)}</li>`).join('') || '<li>暫無預告</li>'}</ul>
         </section>
 
         <section class="section">
-          <div class="section-head">
-            <h2 class="section-title"></h2>
-            <button class="section-link" onclick="switchTab('all')">全部片單 &gt;</button>
-          </div>
-          <div class="h-scroll">
-            ${wallCards.map((item, i) => renderCardHtml(item, i)).join('')}
-          </div>
+          <div class="section-head"><h2 class="section-title"></h2><button class="section-link" onclick="switchTab('all')">全部片單 &gt;</button></div>
+          <div class="h-scroll">${wallCards.map((item, i) => renderCardHtml(item, i)).join('')}</div>
         </section>
       `;
     }
@@ -934,19 +683,13 @@
       const stars = formatStars(item.rating);
       const tags = [...(item.coupleTags || []), ...(item.genreTags || [])];
       const threadsHref = item.threadsUrl || THREADS_HOME;
-
       document.getElementById('modalContent').innerHTML = `
-        ${item.poster ? `<img class="card-poster" src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.title)}" />` : ''}
+        <img class="card-poster" src="${escapeHtml(item.poster || DEFAULT_POSTER)}" alt="${escapeHtml(item.title)}" onerror="this.src='${DEFAULT_POSTER}'" />
         <div class="card-body">
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
-          <div class="card-meta">
-            ${escapeHtml(item.episodes || '')} ${item.updateDate ? `(${escapeHtml(item.updateDate)})` : ''}
-            ${stars ? `<span class="stars" style="margin-left:8px;">${stars}</span>` : ''}
-          </div>
+          <div class="card-meta">${escapeHtml(item.episodes || '')} ${item.updateDate ? `(${escapeHtml(item.updateDate)})` : ''}${stars ? `<span class="stars" style="margin-left:8px;">${stars}</span>` : ''}</div>
           ${item.synopsis ? `<p class="card-synopsis">${escapeHtml(item.synopsis)}</p>` : ''}
-          <div class="card-tags">
-            ${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}
-          </div>
+          <div class="card-tags">${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>
           ${item.review ? `<p class="card-review">${escapeHtml(item.review)}</p>` : ''}
           <div class="card-footer-meta">${item.creator ? `社群：${escapeHtml(item.creator)}` : ''}</div>
           <div class="card-actions">
@@ -959,9 +702,7 @@
     }
 
     function closeModal(e) {
-      if (!e || e.target.id === 'detailModal') {
-        document.getElementById('detailModal').classList.remove('open');
-      }
+      if (!e || e.target.id === 'detailModal') document.getElementById('detailModal').classList.remove('open');
     }
 
     async function shareItem(index) {
@@ -969,15 +710,9 @@
       if (!item) return;
       const shareText = `${item.title}（${item.episodes || ''}）${item.watchUrl || ''}`.trim();
       if (navigator.share) {
-        try {
-          await navigator.share({ title: item.title, text: shareText, url: item.watchUrl || location.href });
-          return;
-        } catch (_) {}
+        try { await navigator.share({ title: item.title, text: shareText, url: item.watchUrl || location.href }); return; } catch (_) {}
       }
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(shareText);
-        alert('已複製分享內容');
-      }
+      if (navigator.clipboard) { await navigator.clipboard.writeText(shareText); alert('已複製分享內容'); }
     }
 
     async function loadSheetData() {
@@ -990,51 +725,40 @@
         const rows = json.table.rows || [];
         if (!rows.length) return;
 
-        const parsed = rows
-          .map((row, idx) => {
-            const cells = row.c || [];
-            const val = (name) => {
-              const i = cols.indexOf(name);
-              return i >= 0 && cells[i] ? (cells[i].v ?? '') : '';
-            };
-            const title = String(val('劇名') || '').trim();
-            if (!title) return null;
-            return {
-              id: `row-${idx}`,
-              poster: String(val('宣傳圖') || '').trim(),
-              title,
-              episodes: String(val('最新集數') || val('集數') || '').trim(),
-              updateDate: String(val('更新日期') || '').trim(),
-              rating: val('星等'),
-              synopsis: String(val('簡介') || '').trim(),
-              coupleTags: splitTags(val('攻受標籤')),
-              genreTags: splitTags(val('劇類標籤')),
-              review: String(val('個人感想') || val('感想') || '').trim(),
-              watchUrl: String(val('觀看平台連結') || val('觀看連結') || '').trim(),
-              threadsUrl: String(val('脆貼文連結') || val('Threads連結') || '').trim(),
-              creator: String(val('社群') || val('作者') || '').trim(),
-              isTodayUpdate: String(val('當日更新') || '').trim() === '是',
-              forecast: String(val('更新預告') || '').trim(),
-              specialTag: String(val('特別推') || '').trim()
-            };
-          })
-          .filter(Boolean);
+        const parsed = rows.map((row, idx) => {
+          const cells = row.c || [];
+          const val = (name) => { const i = cols.indexOf(name); return i >= 0 && cells[i] ? (cells[i].v ?? '') : ''; };
+          const title = String(val('劇名') || '').trim();
+          if (!title) return null;
+          return {
+            id: `row-${idx}`,
+            poster: String(val('宣傳圖') || '').trim(),
+            title,
+            episodes: String(val('最新集數') || val('集數') || '').trim(),
+            updateDate: String(val('更新日期') || '').trim(),
+            rating: val('星等'),
+            synopsis: String(val('簡介') || '').trim(),
+            coupleTags: splitTags(val('攻受標籤')),
+            genreTags: splitTags(val('劇類標籤')),
+            review: String(val('個人感想') || val('感想') || '').trim(),
+            watchUrl: String(val('觀看平台連結') || val('觀看連結') || '').trim(),
+            threadsUrl: String(val('脆貼文連結') || val('Threads連結') || '').trim(),
+            creator: String(val('社群') || val('作者') || '').trim(),
+            isTodayUpdate: String(val('當日更新') || '').trim() === '是',
+            forecast: String(val('更新預告') || '').trim(),
+            specialTag: String(val('特別推') || '').trim()
+          };
+        }).filter(Boolean);
 
-        if (parsed.length) {
-          items = parsed;
-        }
-      } catch (_) {
-        // 讀取失敗時保留內建備援資料
-      }
+        if (parsed.length) items = parsed;
+      } catch (_) {}
     }
 
     (async function init() {
       await loadSheetData();
       renderTagBar();
       renderViews();
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     })();
   </script>
 </body>
