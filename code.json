@@ -1,0 +1,11 @@
+{
+  "name": "AIBL和平獎",
+  "short_name": "AIBL和平獎",
+  "description": "喵喵看劇 — AI BL 觀後記錄",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": []
+}
