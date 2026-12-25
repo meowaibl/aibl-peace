@@ -1,18 +1,21 @@
 {
-  "name": "AIBL和平獎",
+  "name": "AIBL和平獎｜喵喵看劇",
   "short_name": "AIBL和平獎",
-  "description": "喵喵看劇 — 個人 AI BL 觀後記錄",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f6f5",
+  "background_color": "#ffffff",
   "theme_color": "#111111",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23111111'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='78' fill='%23ffffff' font-family='sans-serif'%3EBL%3C/text%3E%3C/svg%3E",
+      "src": "https://placehold.co/192x192/111111/ffffff?text=AIBL",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/111111/ffffff?text=AIBL",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
