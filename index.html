@@ -80,6 +80,32 @@
       justify-content: center;
     }
 
+    /* 排序按鈕樣式 */
+    .sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sort-btn {
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #e5e5e5;
+      background: #ffffff;
+      color: #181818;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sort-btn:hover {
+      background: #f5f5f5;
+    }
+    .sort-btn.is-active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+      font-weight: 600;
+    }
+
     /* 標籤欄：預設收合（約 2 行），展開最多 5 行 */
     .tags-collapsed {
       max-height: 5.3rem;
@@ -120,6 +146,20 @@
 
     .card {
       cursor: pointer;
+    }
+
+    /* 放大後的片單海報 / 封面尺寸 */
+    .poster-carousel {
+      width: 4.75rem;   /* 約 76px，比原本 w-12 (48px) 明顯放大 */
+      height: 6.35rem;  /* 約 102px */
+    }
+    .poster-card {
+      width: 6.75rem;   /* 約 108px，比原本 w-20 (80px) 明顯放大 */
+      height: 9rem;     /* 約 144px */
+    }
+    .poster-modal {
+      width: 7.5rem;    /* 約 120px，比原本 w-24 (96px) 明顯放大 */
+      height: 10rem;    /* 約 160px */
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -278,10 +318,36 @@
 
       <!-- 分頁：全部片單 -->
       <div id="view-all" class="hidden fade-in px-4 py-5">
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-2.5 flex items-center justify-between">
           <h2 class="text-base font-bold text-ink">全部片單</h2>
           <span id="all-filtered-count" class="text-xs text-muted"></span>
         </div>
+
+        <!-- 排序下拉選單（可收合展開） -->
+        <div class="relative mb-4" id="all-sort-wrap">
+          <button
+            id="all-sort-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-white text-sm font-medium text-ink hover:bg-surface transition-colors tap-active"
+          >
+            <span id="all-sort-current-label">排序：收錄日期 新→舊</span>
+            <span id="all-sort-caret" class="text-xs text-muted transition-transform">▾</span>
+          </button>
+
+          <div
+            id="all-sort-bar"
+            class="hidden mt-2 sort-bar p-2 rounded-2xl bg-surface border border-line fade-in"
+            role="group"
+            aria-label="全部片單排序"
+          >
+            <button type="button" class="sort-btn is-active tap-active" data-sort="recorded_desc" data-label="收錄日期 新→舊">收錄日期 新→舊</button>
+            <button type="button" class="sort-btn tap-active" data-sort="recorded_asc" data-label="收錄日期 舊→新">收錄日期 舊→新</button>
+            <button type="button" class="sort-btn tap-active" data-sort="rating_desc" data-label="星等排名 高→低">星等排名 高→低</button>
+            <button type="button" class="sort-btn tap-active" data-sort="rating_asc" data-label="星等排名 低→高">星等排名 低→高</button>
+          </div>
+        </div>
+
         <div id="all-cards-grid" class="grid grid-cols-1 gap-4"></div>
       </div>
 
@@ -368,6 +434,7 @@
         genreTags: ['#BL', '#現代', '#校園', '#青春'],
         review: '活人感最好的 AI BL 之一！\n特寫鏡頭的眼神跟微表情完全不僵硬，特別篇甜度直接爆表，拜託作者繼續更新。',
         watchUrl: 'https://www.youtube.com/results?search_query=OUT+OF+LINE+AI+BL',
+        watchUrl2: '',
         creator: 'CLIFF STUDIO',
         recordedDate: '2026/12/19',
         threadsUrl: THREADS_PROFILE_URL,
@@ -384,6 +451,7 @@
         genreTags: ['#BL', '#科幻', '#嚮哨', '#動作'],
         review: '天啊！肌肉好多、打鬥畫面超帥！原本只是隨便點開看，結果直接一口氣追到最新一集。',
         watchUrl: 'https://www.youtube.com/results?search_query=PARAGON+Perfect+Hero+AI+BL',
+        watchUrl2: '',
         creator: '@PARAGON-BL',
         recordedDate: '2026/12/21',
         threadsUrl: THREADS_PROFILE_URL,
@@ -400,6 +468,7 @@
         genreTags: ['#BL', '#暗黑', '#懸疑', '#現代'],
         review: '第二季質感又更上一層樓！眼神戲跟剪輯節奏非常抓人，每集結尾都停在最讓人抓狂的地方。',
         watchUrl: 'https://www.youtube.com/results?search_query=%E4%BE%B5%E8%9D%952+AI+BL',
+        watchUrl2: '',
         creator: '@Erosion_Creator',
         recordedDate: '2026/12/20',
         threadsUrl: THREADS_PROFILE_URL,
@@ -416,6 +485,7 @@
         genreTags: ['#BL', '#現代', '#都市'],
         review: '一路封神！李泰新教授嘴巴真的不要那麼壞，反差感強到重刷好幾次，畫面跟情緒都太對味了。',
         watchUrl: 'https://www.youtube.com/results?search_query=NO+WAY+OUT+AI+BL',
+        watchUrl2: '',
         creator: '@AI_BL_Studio',
         recordedDate: '2026/12/21',
         threadsUrl: THREADS_PROFILE_URL,
@@ -468,6 +538,7 @@
     let selectedTag = '全部';
     let tagsExpanded = false;
     let homeTagsExpanded = false;
+    let allSortMode = 'recorded_desc'; // recorded_desc | recorded_asc | rating_desc | rating_asc
 
     const elSyncStatus = document.getElementById('sync-status');
     const elSearchBar = document.getElementById('search-filter-bar');
@@ -478,6 +549,11 @@
     const elToggleTagsBtn = document.getElementById('toggle-tags-btn');
     const elHomeTagList = document.getElementById('home-tag-list');
     const elHomeToggleTagsBtn = document.getElementById('home-toggle-tags-btn');
+    const elAllSortBar = document.getElementById('all-sort-bar');
+    const elAllSortToggleBtn = document.getElementById('all-sort-toggle-btn');
+    const elAllSortCurrentLabel = document.getElementById('all-sort-current-label');
+    const elAllSortCaret = document.getElementById('all-sort-caret');
+    const elAllSortWrap = document.getElementById('all-sort-wrap');
     const elToast = document.getElementById('toast');
     const elModal = document.getElementById('detail-modal');
     const elModalBody = document.getElementById('detail-modal-body');
@@ -518,6 +594,20 @@
       return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() || 0;
     }
 
+    function parseNumericRating(rating) {
+      if (rating === null || rating === undefined) return null;
+      const raw = String(rating).trim();
+      if (!raw) return null;
+      const numMatch = raw.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*5)?$/);
+      if (numMatch) {
+        const val = Number(numMatch[1]);
+        return Number.isFinite(val) && val > 0 ? Math.min(5, val) : null;
+      }
+      const cleaned = raw.replace(/[☆✩✪\-]/g, '').match(/[★✶*]/g);
+      if (!cleaned || cleaned.length === 0) return null;
+      return Math.min(5, cleaned.length);
+    }
+
     function sortByUpdateDateDesc(list) {
       return [...list].sort((a, b) => {
         const ta = parseDateTimestamp(a.updateDate) || parseDateTimestamp(a.recordedDate);
@@ -526,24 +616,111 @@
       });
     }
 
+    function sortAllDramas(list, mode = allSortMode) {
+      return [...list].sort((a, b) => {
+        if (mode === 'recorded_desc' || mode === 'recorded_asc') {
+          const ta = parseDateTimestamp(a.recordedDate) || parseDateTimestamp(a.updateDate);
+          const tb = parseDateTimestamp(b.recordedDate) || parseDateTimestamp(b.updateDate);
+          if (ta === tb) return 0;
+          return mode === 'recorded_desc' ? tb - ta : ta - tb;
+        }
+        const ra = parseNumericRating(a.rating);
+        const rb = parseNumericRating(b.rating);
+        if (ra === null && rb === null) return 0;
+        if (ra === null) return 1;  // 未評分排最後
+        if (rb === null) return -1;
+        if (ra === rb) {
+          const ta = parseDateTimestamp(a.recordedDate) || parseDateTimestamp(a.updateDate);
+          const tb = parseDateTimestamp(b.recordedDate) || parseDateTimestamp(b.updateDate);
+          return tb - ta;
+        }
+        return mode === 'rating_desc' ? rb - ra : ra - rb;
+      });
+    }
+
     function formatSolidStars(rating) {
-      if (rating === null || rating === undefined) return '';
-      const raw = String(rating).trim();
-      if (!raw) return '';
-      const numMatch = raw.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*5)?$/);
-      if (numMatch) {
-        const val = Number(numMatch[1]);
-        if (!Number.isFinite(val) || val <= 0) return '';
-        return '★'.repeat(Math.min(5, Math.max(1, Math.round(val))));
-      }
-      const cleaned = raw.replace(/[☆✩✪\-]/g, '').match(/[★✶*]/g);
-      if (!cleaned || cleaned.length === 0) return '';
-      return '★'.repeat(Math.min(5, cleaned.length));
+      const val = parseNumericRating(rating);
+      if (val === null) return '';
+      return '★'.repeat(Math.max(1, Math.round(val)));
     }
 
     function formatSafeUrl(url) {
       const raw = String(url || '').trim();
       return /^https?:\/\//i.test(raw) ? raw : '#';
+    }
+
+    /* YouTube 連結自動抽縮圖 */
+    function getYouTubeThumb(url) {
+      if (!url) return '';
+      const m = String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : '';
+    }
+
+    /* 解析雙平台／多平台觀看連結：支援「標籤|網址」換行分隔、或 J 欄 + 第二平台欄 */
+    function detectPlatformLabel(url) {
+      const u = String(url || '').toLowerCase();
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+      if (u.includes('novelaplay.app')) return 'NovelaPlay';
+      if (u.includes('cliff')) return 'CLIFF';
+      return '前往觀看';
+    }
+
+    function parseWatchLinks(rawPrimary, rawSecondary = '') {
+      const results = [];
+      const pushEntry = (entry) => {
+        const s = String(entry || '').trim();
+        if (!s) return;
+        let label = '';
+        let url = s;
+        if (s.includes('|')) {
+          const parts = s.split('|');
+          label = parts[0].trim();
+          url = parts.slice(1).join('|').trim();
+        }
+        const safe = formatSafeUrl(url);
+        if (safe === '#') return;
+        if (!label) label = detectPlatformLabel(safe);
+        if (!results.some(r => r.url === safe)) {
+          results.push({ label, url: safe });
+        }
+      };
+
+      String(rawPrimary || '').split(/[\n]+/).forEach(pushEntry);
+      String(rawSecondary || '').split(/[\n]+/).forEach(pushEntry);
+      return results;
+    }
+
+    function getPrimaryWatchUrl(d) {
+      const links = parseWatchLinks(d.watchUrl, d.watchUrl2);
+      return links.length ? links[0].url : '#';
+    }
+
+    function resolvePosterUrl(rawPoster, watchUrl, watchUrl2 = '') {
+      const safePoster = formatSafeUrl(rawPoster);
+      if (safePoster !== '#') return safePoster;
+      const links = parseWatchLinks(watchUrl, watchUrl2);
+      for (const item of links) {
+        const ytThumb = getYouTubeThumb(item.url);
+        if (ytThumb) return ytThumb;
+      }
+      return DEFAULT_POSTER_SVG;
+    }
+
+    function buildWatchButtonsHtml(d, sizeClass = 'action-btn', extraClass = 'rounded-xl') {
+      const links = parseWatchLinks(d.watchUrl, d.watchUrl2);
+      if (links.length === 0) {
+        return `<span class="${sizeClass} flex-1 text-center ${extraClass} bg-neutral-200 text-muted cursor-not-allowed">尚無連結</span>`;
+      }
+      if (links.length === 1) {
+        return `<a href="${escapeHtml(links[0].url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="${sizeClass} flex-1 text-center ${extraClass} bg-ink text-white hover:bg-charcoal transition-colors tap-active">前往觀看</a>`;
+      }
+      // 兩個以上平台時，顯示各自平台名稱按鈕
+      return links.slice(0, 2).map((item, idx) => {
+        const style = idx === 0
+          ? 'bg-ink text-white hover:bg-charcoal'
+          : 'bg-charcoal/90 text-white hover:bg-ink';
+        return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="${sizeClass} flex-1 text-center ${extraClass} ${style} transition-colors tap-active whitespace-nowrap">${escapeHtml(item.label)}</a>`;
+      }).join('');
     }
 
     function getThreadsUrl(drama) {
@@ -699,7 +876,7 @@
         const hay = [d.title, d.synopsis, d.review, d.creator, ...allTags].join(' ').toLowerCase();
         return tagMatch && hay.includes(q);
       });
-      return sortByUpdateDateDesc(filtered);
+      return sortAllDramas(filtered, allSortMode);
     }
 
     async function loadSheetData() {
@@ -715,15 +892,16 @@
         const idxTitle = findColumnIndex(headers, ['劇名', '片名', 'title'], 1);
         const idxEpisodes = findColumnIndex(headers, ['最新集數', '集數', 'episodes'], 2);
         const idxUpdateDate = findColumnIndex(headers, ['更新日期', '日期', 'date'], 3);
-        const idxSynopsis = findColumnIndex(headers, ['簡介', 'synopsis'], 4);
-        const idxTopBottom = findColumnIndex(headers, ['攻受標籤', '攻受'], -1);
-        const idxGenre = findColumnIndex(headers, ['劇類標籤', '劇類'], -1);
-        const idxRating = findColumnIndex(headers, ['星等', '評分', 'rating'], -1);
-        const idxReview = findColumnIndex(headers, ['觀影感想', '個人感想', '感想', 'review'], 5);
-        const idxWatchUrl = findColumnIndex(headers, ['觀看平台連結', '連結', 'watch'], 6);
-        const idxCreator = findColumnIndex(headers, ['社群', '作者', 'creator'], 7);
-        const idxRecordedDate = findColumnIndex(headers, ['收錄日期', 'recorded'], 8);
-        const idxThreadsUrl = findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threadsurl', 'threads'], -1);
+        const idxRating = findColumnIndex(headers, ['星等', '評分', 'rating'], 4);
+        const idxSynopsis = findColumnIndex(headers, ['簡介', 'synopsis'], 5);
+        const idxTopBottom = findColumnIndex(headers, ['攻受標籤', '攻受'], 6);
+        const idxGenre = findColumnIndex(headers, ['劇類標籤', '劇類'], 7);
+        const idxReview = findColumnIndex(headers, ['觀影感想', '個人感想', '感想', 'review'], 8);
+        const idxWatchUrl = findColumnIndex(headers, ['觀看平台連結', '連結', 'watch'], 9);
+        const idxWatchUrl2 = findColumnIndex(headers, ['第二平台', '備用連結', '第二觀看平台', 'watch2'], -1);
+        const idxCreator = findColumnIndex(headers, ['社群', '作者', 'creator'], 10);
+        const idxRecordedDate = findColumnIndex(headers, ['收錄日期', 'recorded'], 11);
+        const idxThreadsUrl = findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threadsurl', 'threads'], 12);
 
         const parsed = rows.slice(1).map((cols, idx) => {
           const title = cols[idxTitle] || '';
@@ -731,10 +909,13 @@
           const topBottomTags = idxTopBottom >= 0 ? parseTagField(cols[idxTopBottom]) : [];
           const genreTags = idxGenre >= 0 ? parseTagField(cols[idxGenre]) : [];
           const rating = idxRating >= 0 ? cols[idxRating] : '';
+          const rawWatchUrl = idxWatchUrl >= 0 ? (cols[idxWatchUrl] || '') : '';
+          const rawWatchUrl2 = idxWatchUrl2 >= 0 ? (cols[idxWatchUrl2] || '') : '';
           const rawThreadsUrl = idxThreadsUrl >= 0 ? cols[idxThreadsUrl] : '';
+
           return {
             id: `sheet-${idx}`,
-            poster: formatSafeUrl(cols[idxPoster]) !== '#' ? cols[idxPoster] : DEFAULT_POSTER_SVG,
+            poster: resolvePosterUrl(cols[idxPoster], rawWatchUrl, rawWatchUrl2),
             title,
             episodes: cols[idxEpisodes] || '更新中',
             updateDate: cols[idxUpdateDate] || '',
@@ -743,7 +924,8 @@
             topBottomTags,
             genreTags,
             review: cols[idxReview] || '',
-            watchUrl: formatSafeUrl(cols[idxWatchUrl]) !== '#' ? cols[idxWatchUrl] : '#',
+            watchUrl: rawWatchUrl,
+            watchUrl2: rawWatchUrl2,
             creator: cols[idxCreator] || '未標註',
             recordedDate: cols[idxRecordedDate] || cols[idxUpdateDate] || '',
             threadsUrl: formatSafeUrl(rawThreadsUrl) !== '#' ? rawThreadsUrl : THREADS_PROFILE_URL,
@@ -824,19 +1006,37 @@
       } catch (_) {}
     }
 
+    /* 系列推劇名自動超連結（含 placeholder 保護與忽略大小寫匹配） */
     function linkifySeriesContent(text) {
       let html = escapeHtml(text || '');
+      const placeholders = [];
       const sortedDramas = [...dramas]
         .filter(d => d.title && d.title.trim().length >= 2)
         .sort((a, b) => b.title.length - a.title.length);
 
       sortedDramas.forEach(d => {
-        const escapedTitle = escapeHtml(d.title);
-        const re = new RegExp(escapeRegExp(escapedTitle), 'g');
-        html = html.replace(
-          re,
-          `<button type="button" data-detail="${escapeHtml(d.id)}" class="underline font-semibold text-ink hover:text-charcoal cursor-pointer">${escapedTitle}</button>`
-        );
+        const fullTitle = d.title.trim();
+        const baseTitle = fullTitle.split(/[\(（]/)[0].trim();
+        const candidates = [fullTitle];
+        if (baseTitle.length >= 2 && baseTitle !== fullTitle) {
+          candidates.push(baseTitle);
+        }
+
+        candidates.forEach(cand => {
+          const escapedCand = escapeHtml(cand);
+          const re = new RegExp(escapeRegExp(escapedCand), 'gi');
+          html = html.replace(re, (match) => {
+            const token = `__LINK_TOKEN_${placeholders.length}__`;
+            placeholders.push(
+              `<button type="button" data-detail="${escapeHtml(d.id)}" class="underline font-semibold text-ink hover:text-charcoal cursor-pointer">${match}</button>`
+            );
+            return token;
+          });
+        });
+      });
+
+      placeholders.forEach((markup, idx) => {
+        html = html.replace(`__LINK_TOKEN_${idx}__`, markup);
       });
       return html;
     }
@@ -852,8 +1052,9 @@
         const stars = formatSolidStars(d.rating);
         const threadsHref = getThreadsUrl(d);
         const displayDate = formatUpdateDateOnly(d.updateDate);
+        const primaryUrl = getPrimaryWatchUrl(d);
         return `
-          <article data-detail="${escapeHtml(d.id)}" class="card snap-start shrink-0 w-[86%] sm:w-[78%] bg-white border border-line rounded-2xl p-3.5 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors">
+          <article data-detail="${escapeHtml(d.id)}" class="card snap-start shrink-0 w-[88%] sm:w-[80%] bg-white border border-line rounded-2xl p-3.5 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors">
             <div>
               <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -867,12 +1068,12 @@
 
               <p class="review-text text-charcoal leading-relaxed whitespace-pre-line line-clamp-3 mb-2.5">${escapeHtml(d.review || d.synopsis)}</p>
 
-              <div class="flex items-center gap-2.5 p-2 rounded-xl bg-surface border border-line">
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-surface border border-line">
                 <img
                   src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
                   alt="${escapeHtml(d.title)}"
                   onerror="this.src=DEFAULT_POSTER_SVG"
-                  class="w-12 h-16 object-cover rounded-lg border border-line shrink-0 bg-neutral-200"
+                  class="poster-carousel object-cover rounded-lg border border-line shrink-0 bg-neutral-200"
                 />
                 <div class="min-w-0 flex-1">
                   <h3 class="card-title font-bold text-ink truncate">${escapeHtml(d.title)}</h3>
@@ -883,9 +1084,9 @@
             </div>
 
             <div class="mt-3 pt-2.5 border-t border-line flex items-center justify-between gap-1.5 font-medium">
-              <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-lg bg-ink text-white hover:bg-charcoal transition-colors tap-active">前往觀看</a>
+              ${buildWatchButtonsHtml(d, 'action-btn', 'rounded-lg')}
               <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-lg bg-surface text-ink border border-line hover:bg-neutral-200 transition-colors tap-active">去脆留言</a>
-              <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(d.watchUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-lg bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
+              <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(primaryUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-lg bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
             </div>
           </article>
         `;
@@ -917,6 +1118,7 @@
         .join('');
       const stars = formatSolidStars(d.rating);
       const threadsHref = getThreadsUrl(d);
+      const primaryUrl = getPrimaryWatchUrl(d);
 
       return `
         <article
@@ -924,24 +1126,25 @@
           class="card w-full bg-white border border-line rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors"
         >
           <div class="p-3.5">
-            <div class="flex gap-3">
+            <div class="flex gap-3.5">
               <img
                 src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
                 alt="${escapeHtml(d.title)}"
                 onerror="this.src=DEFAULT_POSTER_SVG"
-                class="w-20 h-28 object-cover rounded-xl border border-line shrink-0 bg-neutral-200"
+                class="poster-card object-cover rounded-xl border border-line shrink-0 bg-neutral-200"
               />
               <div class="min-w-0 flex-1">
-                <h3 class="card-title font-bold text-ink leading-snug truncate">${escapeHtml(d.title)}</h3>
+                <h3 class="card-title font-bold text-ink leading-snug line-clamp-2">${escapeHtml(d.title)}</h3>
                 <div class="card-meta text-charcoal mt-0.5">
                   ${escapeHtml(d.episodes)}
                   ${formatUpdateDateOnly(d.updateDate) ? `<div class="text-muted text-sm">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</div>` : ''}
                 </div>
                 <div class="card-meta text-muted truncate">作者：${escapeHtml(d.creator || '未標註')}</div>
                 ${stars ? `<div class="stars text-ink mt-1">${escapeHtml(stars)}</div>` : ''}
-                <p class="card-meta text-muted leading-relaxed line-clamp-2 mt-1.5">${escapeHtml(d.synopsis)}</p>
               </div>
             </div>
+
+            ${d.synopsis ? `<p class="card-meta text-muted leading-relaxed line-clamp-2 mt-2.5">${escapeHtml(d.synopsis)}</p>` : ''}
 
             <div class="flex flex-wrap gap-1.5 mt-3">${topBottomHtml}${genreHtml}</div>
 
@@ -952,9 +1155,9 @@
           </div>
 
           <div class="px-3.5 py-2.5 border-t border-line bg-surface/50 flex items-center gap-2 font-medium">
-            <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-xl bg-ink text-white hover:bg-charcoal transition-colors tap-active">前往觀看</a>
+            ${buildWatchButtonsHtml(d, 'action-btn', 'rounded-xl')}
             <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-xl bg-white text-ink border border-line hover:bg-neutral-100 transition-colors tap-active">去脆留言</a>
-            <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(d.watchUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-xl bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
+            <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(primaryUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-xl bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
           </div>
         </article>
       `;
@@ -1013,20 +1216,22 @@
         .join('');
       const stars = formatSolidStars(d.rating);
       const threadsHref = getThreadsUrl(d);
+      const primaryUrl = getPrimaryWatchUrl(d);
 
       elModalBody.innerHTML = `
-        <div class="flex gap-3.5">
+        <div class="flex gap-4">
           <img
             src="${escapeHtml(d.poster)}"
             alt="${escapeHtml(d.title)}"
             onerror="this.src=DEFAULT_POSTER_SVG"
-            class="w-24 h-32 object-cover rounded-xl border border-line shrink-0"
+            class="poster-modal object-cover rounded-xl border border-line shrink-0"
           />
           <div class="min-w-0 flex-1">
             <h3 class="text-lg font-bold text-ink">${escapeHtml(d.title)}</h3>
             <div class="text-sm text-charcoal mt-1">${escapeHtml(d.episodes)}</div>
             ${formatUpdateDateOnly(d.updateDate) ? `<div class="text-xs text-muted">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</div>` : ''}
             ${stars ? `<div class="text-base text-ink mt-1 tracking-tight">${escapeHtml(stars)}</div>` : ''}
+            ${d.creator ? `<div class="text-xs text-muted mt-1">作者：${escapeHtml(d.creator)}</div>` : ''}
           </div>
         </div>
 
@@ -1042,15 +1247,15 @@
           <p class="text-base text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(d.review)}</p>
         </div>` : ''}
 
-        <div class="flex items-center gap-2 pt-1">
-          <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-charcoal transition-colors">前往觀看</a>
-          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-white text-ink border border-line text-sm font-semibold hover:bg-surface transition-colors">去脆留言</a>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          ${buildWatchButtonsHtml(d, 'py-2.5 px-3 text-sm font-semibold', 'rounded-xl')}
+          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-white text-ink border border-line text-sm font-semibold hover:bg-surface transition-colors">去脆留言</a>
           <button id="modal-share-btn" class="px-4 py-2.5 rounded-xl bg-surface text-charcoal border border-line text-sm font-semibold hover:bg-neutral-200 transition-colors">分享</button>
         </div>
       `;
 
       document.getElementById('modal-share-btn').addEventListener('click', () => {
-        handleShare(d.title, d.watchUrl);
+        handleShare(d.title, primaryUrl);
       });
 
       elModal.classList.remove('hidden');
@@ -1123,6 +1328,43 @@
     document.querySelectorAll('[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+
+    if (elAllSortToggleBtn && elAllSortBar) {
+      elAllSortToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = elAllSortBar.classList.contains('hidden');
+        elAllSortBar.classList.toggle('hidden', !willOpen);
+        elAllSortToggleBtn.setAttribute('aria-expanded', String(willOpen));
+        if (elAllSortCaret) elAllSortCaret.classList.toggle('rotate-180', willOpen);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (elAllSortWrap && !elAllSortWrap.contains(e.target)) {
+          elAllSortBar.classList.add('hidden');
+          elAllSortToggleBtn.setAttribute('aria-expanded', 'false');
+          if (elAllSortCaret) elAllSortCaret.classList.remove('rotate-180');
+        }
+      });
+    }
+
+    if (elAllSortBar) {
+      elAllSortBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sort-btn');
+        if (!btn) return;
+        allSortMode = btn.dataset.sort;
+        if (elAllSortCurrentLabel) {
+          elAllSortCurrentLabel.textContent = `排序：${btn.dataset.label || btn.textContent.trim()}`;
+        }
+        elAllSortBar.querySelectorAll('.sort-btn').forEach((el) => {
+          el.classList.toggle('is-active', el === btn);
+        });
+        // 選完自動收合
+        elAllSortBar.classList.add('hidden');
+        if (elAllSortToggleBtn) elAllSortToggleBtn.setAttribute('aria-expanded', 'false');
+        if (elAllSortCaret) elAllSortCaret.classList.remove('rotate-180');
+        renderFilteredViews();
+      });
+    }
 
     const elMoreBtn = document.getElementById('more-menu-btn');
     const elMoreDropdown = document.getElementById('more-menu-dropdown');
