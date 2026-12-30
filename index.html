@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AIBL和平獎｜喵喵看劇</title>
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#0b0f17" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -24,7 +24,9 @@
   <header class="sticky top-0 z-30 bg-gray-950/90 backdrop-blur border-b border-gray-800">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold tracking-wide text-pink-300">AIBL和平獎 <span class="text-sm font-normal text-gray-400">喵喵看劇</span></h1>
+        <h1 class="text-xl font-bold tracking-wide text-pink-300">
+          AIBL和平獎 <span class="text-sm font-normal text-gray-400">喵喵看劇</span>
+        </h1>
         <p id="statusText" class="text-xs text-gray-400">正在同步 Google 試算表資料…</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -57,7 +59,7 @@
   <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
     <section id="filterBar" class="bg-gray-900/70 border border-gray-800 rounded-xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-sm font-medium text-gray-200">標籤篩選（支援 6 欄複選合併）</span>
+        <span class="text-sm font-medium text-gray-200">標籤篩選（6 欄複選合併）</span>
         <button id="clearFiltersBtn" type="button" class="text-xs text-pink-300 hover:underline">清除篩選</button>
       </div>
       <div id="tagChips" class="flex flex-wrap gap-1.5"></div>
@@ -108,6 +110,21 @@
     let searchQuery = '';
     let sortMode = 'recordedDesc';
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(value) {
+      const trimmed = String(value ?? '').trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '';
+    }
+
     function buildCsvUrl(sheetName) {
       return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
     }
@@ -141,4 +158,386 @@
         }
       }
       if (cell.length > 0 || row.length > 0) {
-        row
+        row.push(cell.trim());
+        if (row.some(v => v !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function findColumnIndex(headers, candidates, fallbackIndex = -1) {
+      const normalized = headers.map(h =>
+        String(h || '')
+          .replace(/[()（）\s]/g, '')
+          .toLowerCase()
+      );
+      for (const candidate of candidates) {
+        const target = candidate.replace(/[()（）\s]/g, '').toLowerCase();
+        const exact = normalized.findIndex(h => h === target);
+        if (exact !== -1) return exact;
+        const partial = normalized.findIndex(h => h.includes(target));
+        if (partial !== -1) return partial;
+      }
+      return fallbackIndex;
+    }
+
+    function parseTagField(raw) {
+      if (!raw) return [];
+      return String(raw)
+        .split(/[,，、;；|\n\r]+|\s+(?=#)/)
+        .map(t => t.trim().replace(/^#+/, '').trim())
+        .filter(Boolean);
+    }
+
+    function parseDateValue(str) {
+      if (!str) return 0;
+      const match = String(str).match(/(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+      if (!match) return 0;
+      const y = Number(match[1]);
+      const m = Number(match[2]) - 1;
+      const d = Number(match[3]);
+      return new Date(y, m, d).getTime();
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const match = String(url).match(
+        /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/
+      );
+      return match ? match[1] : '';
+    }
+
+    function resolveBannerUrl(rawImg, watchUrl, watchUrl2) {
+      const validImg = safeUrl(rawImg);
+      if (validImg) return validImg;
+      const ytId = extractYouTubeId(watchUrl) || extractYouTubeId(watchUrl2);
+      if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      return FALLBACK_IMG;
+    }
+
+    async function loadSheetData() {
+      const statusText = document.getElementById('statusText');
+      statusText.textContent = '正在同步 Google 試算表資料…';
+
+      try {
+        const res = await fetch(buildCsvUrl(MAIN_SHEET_NAME), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const rows = parseCsv(csvText);
+        if (rows.length < 2) throw new Error('試算表無資料列');
+
+        const headers = rows[0];
+        const idxImg = findColumnIndex(headers, ['宣傳圖', '封面', '圖片', 'image'], 0);
+        const idxTitle = findColumnIndex(headers, ['劇名', '名稱', 'title'], 1);
+        const idxEpisode = findColumnIndex(headers, ['最新集數', '集數', 'episode'], 2);
+        const idxUpdated = findColumnIndex(headers, ['更新日期', '更新', 'updated'], 3);
+        const idxRating = findColumnIndex(headers, ['星等', '評分', 'rating'], 4);
+        const idxSummary = findColumnIndex(headers, ['簡介', 'summary'], 5);
+
+        // 6 個獨立複選標籤欄位（G~L 欄）
+        const idxTop = findColumnIndex(headers, ['攻屬性'], 6);
+        const idxBottom = findColumnIndex(headers, ['受屬性'], 7);
+        const idxWorld = findColumnIndex(headers, ['世界'], 8);
+        const idxTheme = findColumnIndex(headers, ['題材'], 9);
+        const idxStyle = findColumnIndex(headers, ['劇情風格'], 10);
+        const idxPlatform = findColumnIndex(headers, ['平台'], 11);
+
+        // 後續欄位（M~S 欄）
+        const idxReview = findColumnIndex(headers, ['觀影感想', '個人感想', '感想', 'review'], 12);
+        const idxWatchUrl = findColumnIndex(headers, ['觀看平台連結', '連結', 'watch'], 13);
+        const idxWatchUrl2 = findColumnIndex(headers, ['第二平台連結', '第二平台', '備用連結', 'watch2'], 14);
+        const idxCreator = findColumnIndex(headers, ['社群(作者社群帳號)', '社群', '作者', 'creator'], 15);
+        const idxRecordedDate = findColumnIndex(headers, ['收錄日期', 'recorded'], 16);
+        const idxThreadsUrl = findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threads'], 17);
+        const idxSpecial = findColumnIndex(headers, ['特別推分類', '特別推'], 18);
+
+        allItems = rows
+          .slice(1)
+          .map((cols, index) => {
+            const title = (cols[idxTitle] || '').trim();
+            if (!title) return null;
+
+            const topTags = idxTop >= 0 ? parseTagField(cols[idxTop]) : [];
+            const bottomTags = idxBottom >= 0 ? parseTagField(cols[idxBottom]) : [];
+            const worldTags = idxWorld >= 0 ? parseTagField(cols[idxWorld]) : [];
+            const themeTags = idxTheme >= 0 ? parseTagField(cols[idxTheme]) : [];
+            const styleTags = idxStyle >= 0 ? parseTagField(cols[idxStyle]) : [];
+            const platformTags = idxPlatform >= 0 ? parseTagField(cols[idxPlatform]) : [];
+
+            const topBottomTags = Array.from(new Set([...topTags, ...bottomTags]));
+            const genreTags = Array.from(new Set([...worldTags, ...themeTags, ...styleTags, ...platformTags]));
+            const allTags = Array.from(new Set([...topBottomTags, ...genreTags]));
+
+            const watchUrl = idxWatchUrl >= 0 ? safeUrl(cols[idxWatchUrl]) : '';
+            const watchUrl2 = idxWatchUrl2 >= 0 ? safeUrl(cols[idxWatchUrl2]) : '';
+            const threadsUrl = idxThreadsUrl >= 0 ? safeUrl(cols[idxThreadsUrl]) : '';
+            const rawImg = idxImg >= 0 ? (cols[idxImg] || '') : '';
+            const ratingNum = parseFloat(cols[idxRating] || '0') || 0;
+            const updatedText = idxUpdated >= 0 ? (cols[idxUpdated] || '') : '';
+            const recordedText = idxRecordedDate >= 0 ? (cols[idxRecordedDate] || '') : '';
+
+            return {
+              id: index,
+              title,
+              episode: idxEpisode >= 0 ? (cols[idxEpisode] || '') : '',
+              updatedText,
+              updatedTs: parseDateValue(updatedText),
+              rating: ratingNum,
+              summary: idxSummary >= 0 ? (cols[idxSummary] || '') : '',
+              topTags,
+              bottomTags,
+              worldTags,
+              themeTags,
+              styleTags,
+              platformTags,
+              topBottomTags,
+              genreTags,
+              allTags,
+              review: idxReview >= 0 ? (cols[idxReview] || '') : '',
+              watchUrl,
+              watchUrl2,
+              creator: idxCreator >= 0 ? (cols[idxCreator] || '').replace(/\r?\n/g, ' ').trim() : '',
+              recordedText,
+              recordedTs: parseDateValue(recordedText),
+              threadsUrl,
+              special: idxSpecial >= 0 ? (cols[idxSpecial] || '') : '',
+              bannerUrl: resolveBannerUrl(rawImg, watchUrl, watchUrl2),
+            };
+          })
+          .filter(Boolean);
+
+        renderTagChips();
+        renderCards();
+        statusText.textContent = `已載入 ${allItems.length} 部作品（6 欄複選標籤已同步）`;
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = `資料讀取失敗：${err.message}`;
+      }
+    }
+
+    function renderTagChips() {
+      const container = document.getElementById('tagChips');
+      const countMap = new Map();
+      allItems.forEach(item => {
+        item.allTags.forEach(tag => {
+          countMap.set(tag, (countMap.get(tag) || 0) + 1);
+        });
+      });
+
+      const sortedTags = Array.from(countMap.entries()).sort(
+        (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant')
+      );
+
+      container.innerHTML = sortedTags
+        .map(([tag, count]) => {
+          const isActive = activeTag === tag;
+          return `
+            <button
+              type="button"
+              data-tag="${escapeHtml(tag)}"
+              class="tag-btn px-2.5 py-1 rounded-full text-xs border transition ${
+                isActive
+                  ? 'bg-pink-600 border-pink-400 text-white'
+                  : 'bg-gray-950 border-gray-700 text-gray-300 hover:border-pink-400/60'
+              }"
+            >
+              #${escapeHtml(tag)} <span class="opacity-70">${count}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.tag || '';
+          activeTag = activeTag === tag ? '' : tag;
+          renderTagChips();
+          renderCards();
+        });
+      });
+    }
+
+    function getFilteredAndSortedItems() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        if (activeTag && !item.allTags.includes(activeTag)) return false;
+        if (!q) return true;
+        const haystack = [
+          item.title,
+          item.summary,
+          item.review,
+          item.creator,
+          item.special,
+          ...item.allTags,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+
+      return filtered.sort((a, b) => {
+        if (sortMode === 'ratingDesc') return b.rating - a.rating || b.recordedTs - a.recordedTs;
+        if (sortMode === 'updatedDesc') return b.updatedTs - a.updatedTs || b.recordedTs - a.recordedTs;
+        if (sortMode === 'titleAsc') return a.title.localeCompare(b.title, 'zh-Hant');
+        return b.recordedTs - a.recordedTs || b.id - a.id;
+      });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const items = getFilteredAndSortedItems();
+
+      if (!items.length) {
+        grid.innerHTML =
+          '<div class="col-span-full text-center text-gray-400 py-12">找不到符合條件的劇集。</div>';
+        return;
+      }
+
+      grid.innerHTML = items
+        .map(item => {
+          const cpBadges = item.topBottomTags
+            .slice(0, 4)
+            .map(
+              t =>
+                `<span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-200 text-[11px]">#${escapeHtml(t)}</span>`
+            )
+            .join('');
+          const metaBadges = item.genreTags
+            .slice(0, 5)
+            .map(
+              t =>
+                `<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 text-[11px]">#${escapeHtml(t)}</span>`
+            )
+            .join('');
+          const metaLine = [item.episode, item.updatedText, item.creator].filter(Boolean).join(' · ');
+
+          return `
+            <article
+              data-id="${item.id}"
+              class="card-item cursor-pointer bg-gray-900 border border-gray-800 hover:border-pink-400/60 rounded-2xl overflow-hidden flex flex-col transition"
+            >
+              <div class="aspect-video w-full bg-gray-950 overflow-hidden">
+                <img
+                  src="${escapeHtml(item.bannerUrl)}"
+                  alt="${escapeHtml(item.title)}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-bold text-base text-white leading-snug">${escapeHtml(item.title)}</h3>
+                    ${item.rating ? `<span class="text-xs font-semibold text-amber-300 shrink-0">★ ${item.rating}</span>` : ''}
+                  </div>
+                  <p class="text-xs text-gray-400">${escapeHtml(metaLine)}</p>
+                  <p class="text-sm text-gray-300 line-clamp-3">${escapeHtml(item.summary)}</p>
+                </div>
+                <div class="flex flex-wrap gap-1 pt-1">${cpBadges}${metaBadges}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.card-item').forEach(card => {
+        card.addEventListener('click', () => {
+          const item = allItems.find(x => String(x.id) === card.dataset.id);
+          if (item) openModal(item);
+        });
+      });
+    }
+
+    function openModal(item) {
+      const modal = document.getElementById('detailModal');
+      const img = document.getElementById('modalImg');
+      img.src = item.bannerUrl;
+      img.alt = item.title;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = FALLBACK_IMG;
+      };
+
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalMeta').textContent = [
+        item.episode,
+        item.updatedText,
+        item.creator ? `作者：${item.creator}` : '',
+        item.recordedText ? `收錄：${item.recordedText}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      document.getElementById('modalRating').textContent = item.rating ? `★ ${item.rating} / 5` : '';
+      document.getElementById('modalSummary').textContent = item.summary || '暫無簡介';
+      document.getElementById('modalReview').textContent = item.review || '暫無觀影感想';
+
+      const groups = [
+        ['攻', item.topTags],
+        ['受', item.bottomTags],
+        ['世界', item.worldTags],
+        ['題材', item.themeTags],
+        ['風格', item.styleTags],
+        ['平台', item.platformTags],
+      ];
+      document.getElementById('modalTags').innerHTML = groups
+        .flatMap(([label, tags]) =>
+          tags.map(
+            t =>
+              `<span class="px-2 py-0.5 rounded bg-gray-800 border border-gray-700 text-xs text-gray-200">${escapeHtml(label)}：#${escapeHtml(t)}</span>`
+          )
+        )
+        .join('');
+
+      const links = [];
+      if (item.watchUrl) {
+        links.push(
+          `<a href="${escapeHtml(item.watchUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-xs">前往觀看</a>`
+        );
+      }
+      if (item.watchUrl2) {
+        links.push(
+          `<a href="${escapeHtml(item.watchUrl2)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs">備用平台</a>`
+        );
+      }
+      if (item.threadsUrl) {
+        links.push(
+          `<a href="${escapeHtml(item.threadsUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs">Threads 貼文</a>`
+        );
+      }
+      document.getElementById('modalLinks').innerHTML = links.join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortMode = e.target.value;
+      renderCards();
+    });
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      activeTag = '';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderTagChips();
+      renderCards();
+    });
+    document.getElementById('reloadBtn').addEventListener('click', loadSheetData);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'detailModal') closeModal();
+    });
+
+    loadSheetData();
+  </script>
+</body>
+</html>
