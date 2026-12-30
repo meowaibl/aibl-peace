@@ -72,17 +72,22 @@
     }
 
     .tag-pill {
-      font-size: 0.85rem !important;
-      min-height: 34px;
+      font-size: 0.88rem !important;
+      min-height: 36px;
       padding: 5px 12px !important;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
+    /* 標籤欄：預設收合（約 2 行），展開最多 5 行 */
     .tags-collapsed {
       max-height: 5.3rem;
       overflow: hidden;
+    }
+    .tags-expanded-5 {
+      max-height: 13.5rem;
+      overflow-y: auto;
     }
 
     .search-input {
@@ -90,19 +95,20 @@
       min-height: 44px;
     }
 
+    /* 片單內容文字放大 1-2 號 */
     .card-title {
-      font-size: 1.2rem !important;
+      font-size: 1.35rem !important;
       line-height: 1.35;
     }
 
     .card-meta,
     .review-text {
-      font-size: 1rem !important;
-      line-height: 1.6;
+      font-size: 1.12rem !important;
+      line-height: 1.65;
     }
 
     .stars {
-      font-size: 1.1rem !important;
+      font-size: 1.2rem !important;
       letter-spacing: 2px;
     }
 
@@ -190,7 +196,6 @@
             class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-line rounded-2xl shadow-lg py-1.5 z-40 fade-in"
           >
             <button data-tab="notes" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">碎碎唸</button>
-            <button data-tab="watchlist" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">待看清單</button>
             <button data-tab="wiki" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">小知識</button>
             <button data-tab="special" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">系列推</button>
           </div>
@@ -198,8 +203,8 @@
       </nav>
     </header>
 
-    <!-- 搜尋與標籤區（僅在「全部片單」顯示） -->
-    <section id="search-filter-bar" class="hidden px-4 pt-3.5 pb-3 border-b border-line bg-white">
+    <!-- 搜尋與標籤區（搜尋欄在「首頁」與「全部片單」皆顯示；標籤列在「全部片單」顯示） -->
+    <section id="search-filter-bar" class="px-4 pt-3.5 pb-3 border-b border-line bg-white">
       <div class="relative">
         <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
@@ -221,7 +226,7 @@
         </button>
       </div>
 
-      <div class="mt-2.5 flex items-start gap-2">
+      <div id="all-tag-filter-wrap" class="hidden mt-2.5 flex items-start gap-2">
         <div id="tag-list" class="flex-1 flex flex-wrap gap-1.5 tags-collapsed transition-all duration-200"></div>
         <button
           id="toggle-tags-btn"
@@ -237,9 +242,10 @@
 
       <!-- 分頁：首頁 -->
       <div id="view-home" class="fade-in divide-y divide-line">
-        <!-- 1. 脆貼文式分享 -->
+        <!-- 1. 脆貼文式分享（更新日期 新到舊） -->
         <section class="py-5">
-          <div class="px-4 mb-3 flex items-center justify-end">
+          <div class="px-4 mb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-ink">🔥 最新動態</h2>
             <button data-goto="all" class="text-xs font-medium text-muted hover:text-ink transition-colors">看更多 &gt;</button>
           </div>
           <div id="threads-carousel" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pb-1"></div>
@@ -254,13 +260,19 @@
           <div id="home-notes-list" class="relative pl-4 border-l border-line space-y-3"></div>
         </section>
 
-        <!-- 3. 待看清單 -->
+        <!-- 3. 標籤欄（展開最多 5 行收合） -->
         <section class="py-5 px-4">
           <div class="mb-3 flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-ink">📝 待看清單</h2>
-            <button data-goto="watchlist" class="text-xs font-medium text-muted hover:text-ink transition-colors shrink-0">看更多 &gt;</button>
+            <h2 class="text-base font-bold text-ink">🏷️ 標籤篩選</h2>
+            <button
+              id="home-toggle-tags-btn"
+              type="button"
+              class="action-btn shrink-0 rounded-full font-medium border border-ink bg-white text-ink hover:bg-ink hover:text-white transition-colors tap-active whitespace-nowrap"
+            >
+              展開更多 &gt;
+            </button>
           </div>
-          <ul id="home-watchlist-items" class="bg-surface border border-line rounded-2xl divide-y divide-line overflow-hidden"></ul>
+          <div id="home-tag-list" class="flex flex-wrap gap-1.5 tags-collapsed transition-all duration-200"></div>
         </section>
       </div>
 
@@ -282,15 +294,6 @@
         <div id="notes-list-full" class="relative pl-4 border-l border-line space-y-3"></div>
       </div>
 
-      <!-- 分頁：待看清單 -->
-      <div id="view-watchlist" class="hidden fade-in px-4 py-5">
-        <div class="mb-4">
-          <h2 class="text-base font-bold text-ink">📝 待看清單</h2>
-          <p class="text-xs text-muted mt-1">純文字紀錄：劇名、集數、觀看平台</p>
-        </div>
-        <ul id="watchlist-items" class="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden"></ul>
-      </div>
-
       <!-- 分頁：小知識 -->
       <div id="view-wiki" class="hidden fade-in px-4 py-5">
         <div class="mb-4">
@@ -304,7 +307,7 @@
       <div id="view-special" class="hidden fade-in px-4 py-5">
         <div class="mb-4">
           <h2 class="text-base font-bold text-ink">系列推</h2>
-          <p class="text-xs text-muted mt-1">系列作與主題精選推薦</p>
+          <p class="text-xs text-muted mt-1">系列作與主題精選推薦（點擊已收錄劇名可直接開啟片單）</p>
         </div>
         <div id="special-list" class="space-y-4"></div>
       </div>
@@ -344,9 +347,8 @@
 
   <script>
     const SHEET_ID = '1hd4XDthFYJGpxCmjfUdwohKHo1qF0HsncgG-E2zvXTc';
-    const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+    const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('AI BL 觀後記錄')}`;
     const WIKI_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('小知識')}`;
-    const WATCHLIST_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('待看清單')}`;
     const NOTES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('碎碎唸')}`;
     const SERIES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('系列推')}`;
     const THREADS_PROFILE_URL = 'https://www.threads.com/@meowball2026?hl=zh-tw';
@@ -424,13 +426,6 @@
       { date: '2026/12/21', content: '最近 AI BL 的眼神戲真的越來越扯，完全可以原地封神…' }
     ];
 
-    const WATCHLIST_DATA = [
-      { title: '月下囚（古風短劇）', episodes: '共6集', platform: 'YouTube' },
-      { title: '零號實驗室', episodes: '連載中（更新至4集）', platform: 'CLIFF' },
-      { title: '夜班保全的秘密', episodes: '共3集', platform: 'YouTube' },
-      { title: '風起長安', episodes: '預告釋出', platform: 'CLIFF' },
-    ];
-
     const WIKI_DATA = [
       {
         term: '嚮哨（嚮導 × 哨兵）',
@@ -461,22 +456,28 @@
       }
     ];
 
+    const MORE_TABS = ['notes', 'wiki', 'special'];
+    const ALL_TABS = ['home', 'all', ...MORE_TABS];
+
     let dramas = [...DEFAULT_DRAMAS];
     let notesItems = [...DEFAULT_NOTES];
     let wikiItems = [...WIKI_DATA];
-    let watchlistItems = [...WATCHLIST_DATA];
     let seriesItems = [...DEFAULT_SERIES];
     let activeTab = 'home';
     let searchQuery = '';
     let selectedTag = '全部';
     let tagsExpanded = false;
+    let homeTagsExpanded = false;
 
     const elSyncStatus = document.getElementById('sync-status');
     const elSearchBar = document.getElementById('search-filter-bar');
+    const elAllTagWrap = document.getElementById('all-tag-filter-wrap');
     const elSearchInput = document.getElementById('search-input');
     const elClearSearch = document.getElementById('clear-search-btn');
     const elTagList = document.getElementById('tag-list');
     const elToggleTagsBtn = document.getElementById('toggle-tags-btn');
+    const elHomeTagList = document.getElementById('home-tag-list');
+    const elHomeToggleTagsBtn = document.getElementById('home-toggle-tags-btn');
     const elToast = document.getElementById('toast');
     const elModal = document.getElementById('detail-modal');
     const elModalBody = document.getElementById('detail-modal-body');
@@ -500,11 +501,29 @@
         .replace(/"/g, '&quot;');
     }
 
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function formatUpdateDateOnly(raw) {
       if (!raw) return '';
       const m = String(raw).match(/(\d{4}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{1,2})/);
       if (m) return m[1].replace(/\s+/g, '');
       return String(raw).replace(/[()（）更新:\s]+/g, ' ').trim();
+    }
+
+    function parseDateTimestamp(raw) {
+      const m = String(raw || '').match(/(\d{4})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})/);
+      if (!m) return 0;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() || 0;
+    }
+
+    function sortByUpdateDateDesc(list) {
+      return [...list].sort((a, b) => {
+        const ta = parseDateTimestamp(a.updateDate) || parseDateTimestamp(a.recordedDate);
+        const tb = parseDateTimestamp(b.updateDate) || parseDateTimestamp(b.recordedDate);
+        return tb - ta;
+      });
     }
 
     function formatSolidStars(rating) {
@@ -621,12 +640,8 @@
       return ['全部', ...Array.from(set)];
     }
 
-    function renderTags() {
-      const tags = getAllUniqueTags();
-      elTagList.classList.toggle('tags-collapsed', !tagsExpanded);
-      elToggleTagsBtn.textContent = tagsExpanded ? '收合' : '看更多 >';
-
-      elTagList.innerHTML = tags.map(tag => {
+    function buildTagButtonsHtml(tags) {
+      return tags.map(tag => {
         const active = selectedTag === tag;
         return `
           <button
@@ -638,25 +653,53 @@
           >${escapeHtml(tag)}</button>
         `;
       }).join('');
+    }
 
-      elTagList.querySelectorAll('[data-tag]').forEach(btn => {
-        btn.onclick = () => {
-          selectedTag = btn.dataset.tag;
-          renderTags();
-          renderFilteredViews();
-        };
-      });
+    function renderTags() {
+      const tags = getAllUniqueTags();
+
+      // 全部片單的標籤列
+      if (elTagList && elToggleTagsBtn) {
+        elTagList.classList.toggle('tags-collapsed', !tagsExpanded);
+        elTagList.classList.toggle('tags-expanded-5', tagsExpanded);
+        elToggleTagsBtn.textContent = tagsExpanded ? '收合' : '看更多 >';
+        elTagList.innerHTML = buildTagButtonsHtml(tags);
+        elTagList.querySelectorAll('[data-tag]').forEach(btn => {
+          btn.onclick = () => {
+            selectedTag = btn.dataset.tag;
+            renderTags();
+            renderFilteredViews();
+          };
+        });
+      }
+
+      // 首頁的標籤欄（收合 / 展開 5 行）
+      if (elHomeTagList && elHomeToggleTagsBtn) {
+        elHomeTagList.classList.toggle('tags-collapsed', !homeTagsExpanded);
+        elHomeTagList.classList.toggle('tags-expanded-5', homeTagsExpanded);
+        elHomeToggleTagsBtn.textContent = homeTagsExpanded ? '收合' : '展開更多 >';
+        elHomeTagList.innerHTML = buildTagButtonsHtml(tags);
+        elHomeTagList.querySelectorAll('[data-tag]').forEach(btn => {
+          btn.onclick = () => {
+            selectedTag = btn.dataset.tag;
+            renderTags();
+            switchTab('all');
+            renderFilteredViews();
+          };
+        });
+      }
     }
 
     function getFilteredDramas() {
       const q = (searchQuery || '').trim().toLowerCase();
-      return dramas.filter(d => {
+      const filtered = dramas.filter(d => {
         const allTags = [...(d.topBottomTags || []), ...(d.genreTags || [])];
         const tagMatch = selectedTag === '全部' || allTags.includes(selectedTag);
         if (!q) return tagMatch;
         const hay = [d.title, d.synopsis, d.review, d.creator, ...allTags].join(' ').toLowerCase();
         return tagMatch && hay.includes(q);
       });
+      return sortByUpdateDateDesc(filtered);
     }
 
     async function loadSheetData() {
@@ -781,39 +824,26 @@
       } catch (_) {}
     }
 
-    async function loadWatchlistData() {
-      try {
-        const res = await fetch(WATCHLIST_CSV_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        const rows = parseCSV(await res.text());
-        if (rows.length <= 1) return;
-        const headers = rows[0];
-        const idxTitle = findColumnIndex(headers, ['劇名', '片名', 'title'], 0);
-        const idxEpisodes = findColumnIndex(headers, ['集數', 'episodes'], 1);
-        const idxPlatform = findColumnIndex(headers, ['平台', 'platform'], 2);
-        const idxUrl = findColumnIndex(headers, ['前往觀看', '連結', 'url', 'link'], 3);
-        const parsed = rows.slice(1).map(cols => {
-          const title = (cols[idxTitle] || '').trim();
-          if (!title) return null;
-          const rawUrl = (cols[idxUrl] || '').trim();
-          return {
-            title,
-            episodes: (cols[idxEpisodes] || '').trim(),
-            platform: (cols[idxPlatform] || '').trim(),
-            watchUrl: formatSafeUrl(rawUrl) !== '#' ? rawUrl : '',
-          };
-        }).filter(Boolean);
-        if (parsed.length > 0) {
-          watchlistItems = parsed;
-          renderHomeExtras();
-          renderStaticTabs();
-        }
-      } catch (_) {}
+    function linkifySeriesContent(text) {
+      let html = escapeHtml(text || '');
+      const sortedDramas = [...dramas]
+        .filter(d => d.title && d.title.trim().length >= 2)
+        .sort((a, b) => b.title.length - a.title.length);
+
+      sortedDramas.forEach(d => {
+        const escapedTitle = escapeHtml(d.title);
+        const re = new RegExp(escapeRegExp(escapedTitle), 'g');
+        html = html.replace(
+          re,
+          `<button type="button" data-detail="${escapeHtml(d.id)}" class="underline font-semibold text-ink hover:text-charcoal cursor-pointer">${escapedTitle}</button>`
+        );
+      });
+      return html;
     }
 
     function renderThreadsCarousel(list) {
       const container = document.getElementById('threads-carousel');
-      const items = list.slice(0, 6);
+      const items = sortByUpdateDateDesc(list).slice(0, 6);
       if (items.length === 0) {
         container.innerHTML = `<div class="w-full py-6 text-center text-xs text-muted bg-surface rounded-2xl border border-line">沒有符合條件的貼文</div>`;
         return;
@@ -821,6 +851,7 @@
       container.innerHTML = items.map(d => {
         const stars = formatSolidStars(d.rating);
         const threadsHref = getThreadsUrl(d);
+        const displayDate = formatUpdateDateOnly(d.updateDate);
         return `
           <article data-detail="${escapeHtml(d.id)}" class="card snap-start shrink-0 w-[86%] sm:w-[78%] bg-white border border-line rounded-2xl p-3.5 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors">
             <div>
@@ -831,7 +862,7 @@
                     <div class="text-xs font-bold text-ink truncate">@meowball2026</div>
                   </div>
                 </div>
-                <span class="text-xs text-muted px-1">•••</span>
+                ${displayDate ? `<span class="text-[11px] text-muted font-mono shrink-0">${escapeHtml(displayDate)}</span>` : `<span class="text-xs text-muted px-1">•••</span>`}
               </div>
 
               <p class="review-text text-charcoal leading-relaxed whitespace-pre-line line-clamp-3 mb-2.5">${escapeHtml(d.review || d.synopsis)}</p>
@@ -872,37 +903,17 @@
       `).join('');
     }
 
-    function buildWatchlistRowsHtml(list) {
-      if (!list.length) return `<li class="px-4 py-4 text-xs text-muted">目前待看清單是空的</li>`;
-      return list.map((item, idx) => `
-        <li class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
-          <div class="min-w-0 flex-1">
-            <div>
-              <span class="text-muted mr-2 font-mono">${idx + 1}.</span>
-              <span class="font-semibold text-ink">${escapeHtml(item.title)}</span>
-            </div>
-            <div class="text-[11px] text-muted mt-0.5 pl-5">
-              ${escapeHtml(item.episodes || '未定')} ｜ <span class="text-charcoal font-medium">${escapeHtml(item.platform || '未標註')}</span>
-            </div>
-          </div>
-          ${item.watchUrl ? `<a href="${escapeHtml(item.watchUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn shrink-0 rounded-lg border border-ink bg-white text-ink font-medium hover:bg-ink hover:text-white transition-colors tap-active">前往觀看</a>` : ''}
-        </li>
-      `).join('');
-    }
-
     function renderHomeExtras() {
       const homeNotes = document.getElementById('home-notes-list');
       if (homeNotes) homeNotes.innerHTML = buildNotesTimelineHtml(notesItems.slice(0, 5));
-      const homeWatchlist = document.getElementById('home-watchlist-items');
-      if (homeWatchlist) homeWatchlist.innerHTML = buildWatchlistRowsHtml(watchlistItems.slice(0, 6));
     }
 
     function buildDramaCardHtml(d) {
       const topBottomHtml = (d.topBottomTags || [])
-        .map(t => `<span class="px-2 py-0.5 rounded-full bg-surface border border-line text-[10px] text-charcoal">${escapeHtml(t)}</span>`)
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-surface border border-line text-xs text-charcoal">${escapeHtml(t)}</span>`)
         .join('');
       const genreHtml = (d.genreTags || [])
-        .map(t => `<span class="px-2 py-0.5 rounded-full bg-white border border-line text-[10px] text-muted">${escapeHtml(t)}</span>`)
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-white border border-line text-xs text-muted">${escapeHtml(t)}</span>`)
         .join('');
       const stars = formatSolidStars(d.rating);
       const threadsHref = getThreadsUrl(d);
@@ -968,15 +979,13 @@
       const notesFull = document.getElementById('notes-list-full');
       if (notesFull) notesFull.innerHTML = buildNotesTimelineHtml(notesItems);
 
-      document.getElementById('watchlist-items').innerHTML = buildWatchlistRowsHtml(watchlistItems);
-
       document.getElementById('wiki-list').innerHTML = wikiItems.map(w => `
         <details class="group bg-white border border-line rounded-2xl overflow-hidden" open>
           <summary class="px-4 py-3 text-sm font-bold text-ink cursor-pointer flex items-center justify-between list-none select-none">
             <span>${escapeHtml(w.term)}</span>
             <span class="text-xs text-muted group-open:rotate-180 transition-transform">▾</span>
           </summary>
-          <div class="px-4 pb-3.5 text-xs text-charcoal leading-relaxed border-t border-line/60 pt-2.5 whitespace-pre-line">
+          <div class="px-4 pb-3.5 text-sm text-charcoal leading-relaxed border-t border-line/60 pt-2.5 whitespace-pre-line">
             ${escapeHtml(w.desc)}
           </div>
         </details>
@@ -988,17 +997,19 @@
               <div class="px-4 py-3 bg-surface border-b border-line">
                 <h3 class="text-sm font-bold text-ink">${escapeHtml(col.title)}</h3>
               </div>
-              <div class="px-4 py-3 text-xs text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(col.content)}</div>
+              <div class="px-4 py-3 text-sm text-charcoal leading-relaxed whitespace-pre-line">${linkifySeriesContent(col.content)}</div>
             </div>
           `).join('')
         : `<div class="py-6 text-center text-xs text-muted bg-surface rounded-2xl border border-line">目前還沒有系列推內容</div>`;
+
+      bindDynamicCardEvents();
     }
 
     function openDetailModal(dramaId) {
       const d = dramas.find(item => item.id === dramaId);
       if (!d) return;
       const tagsHtml = [...(d.topBottomTags || []), ...(d.genreTags || [])]
-        .map(t => `<span class="px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-charcoal">${escapeHtml(t)}</span>`)
+        .map(t => `<span class="px-2.5 py-1 rounded-full bg-surface border border-line text-xs text-charcoal">${escapeHtml(t)}</span>`)
         .join('');
       const stars = formatSolidStars(d.rating);
       const threadsHref = getThreadsUrl(d);
@@ -1012,29 +1023,29 @@
             class="w-24 h-32 object-cover rounded-xl border border-line shrink-0"
           />
           <div class="min-w-0 flex-1">
-            <h3 class="text-base font-bold text-ink">${escapeHtml(d.title)}</h3>
-            <div class="text-xs text-charcoal mt-1">${escapeHtml(d.episodes)}</div>
-            ${formatUpdateDateOnly(d.updateDate) ? `<div class="text-[11px] text-muted">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</div>` : ''}
-            ${stars ? `<div class="text-sm text-ink mt-1 tracking-tight">${escapeHtml(stars)}</div>` : ''}
+            <h3 class="text-lg font-bold text-ink">${escapeHtml(d.title)}</h3>
+            <div class="text-sm text-charcoal mt-1">${escapeHtml(d.episodes)}</div>
+            ${formatUpdateDateOnly(d.updateDate) ? `<div class="text-xs text-muted">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</div>` : ''}
+            ${stars ? `<div class="text-base text-ink mt-1 tracking-tight">${escapeHtml(stars)}</div>` : ''}
           </div>
         </div>
 
         <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
 
         <div>
-          <h4 class="text-xs font-bold text-ink mb-1">簡介</h4>
-          <p class="text-xs text-charcoal leading-relaxed">${escapeHtml(d.synopsis)}</p>
+          <h4 class="text-sm font-bold text-ink mb-1">簡介</h4>
+          <p class="text-base text-charcoal leading-relaxed">${escapeHtml(d.synopsis)}</p>
         </div>
 
         ${d.review ? `
         <div class="p-3 rounded-2xl bg-surface border border-line">
-          <p class="text-xs text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(d.review)}</p>
+          <p class="text-base text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(d.review)}</p>
         </div>` : ''}
 
         <div class="flex items-center gap-2 pt-1">
-          <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-charcoal transition-colors">前往觀看</a>
-          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-white text-ink border border-line text-xs font-semibold hover:bg-surface transition-colors">去脆留言</a>
-          <button id="modal-share-btn" class="px-4 py-2.5 rounded-xl bg-surface text-charcoal border border-line text-xs font-semibold hover:bg-neutral-200 transition-colors">分享</button>
+          <a href="${escapeHtml(formatSafeUrl(d.watchUrl))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-charcoal transition-colors">前往觀看</a>
+          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-white text-ink border border-line text-sm font-semibold hover:bg-surface transition-colors">去脆留言</a>
+          <button id="modal-share-btn" class="px-4 py-2.5 rounded-xl bg-surface text-charcoal border border-line text-sm font-semibold hover:bg-neutral-200 transition-colors">分享</button>
         </div>
       `;
 
@@ -1064,15 +1075,16 @@
     }
 
     function switchTab(tab) {
-      activeTab = tab;
-      ['home', 'all', 'notes', 'watchlist', 'wiki', 'special'].forEach(id => {
+      const safeTab = ALL_TABS.includes(tab) ? tab : 'home';
+      activeTab = safeTab;
+      ALL_TABS.forEach(id => {
         const view = document.getElementById(`view-${id}`);
-        if (view) view.classList.toggle('hidden', id !== tab);
+        if (view) view.classList.toggle('hidden', id !== safeTab);
       });
 
-      const isMoreActive = ['notes', 'watchlist', 'wiki', 'special'].includes(tab);
+      const isMoreActive = MORE_TABS.includes(safeTab);
       document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
+        const isActive = btn.dataset.tab === safeTab;
         btn.className = `nav-btn shrink-0 rounded-full font-medium transition-colors tap-active ${
           isActive ? 'bg-ink text-white' : 'bg-surface text-charcoal border border-line hover:bg-neutral-200'
         }`;
@@ -1089,13 +1101,15 @@
       if (moreDropdown) moreDropdown.classList.add('hidden');
 
       document.querySelectorAll('.nav-dropdown-item').forEach(item => {
-        const active = item.dataset.tab === tab;
+        const active = item.dataset.tab === safeTab;
         item.className = `nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] transition-colors ${
           active ? 'bg-surface font-bold text-ink' : 'font-medium text-charcoal hover:bg-surface'
         }`;
       });
 
-      elSearchBar.classList.toggle('hidden', tab !== 'all');
+      // 首頁與全部片單顯示搜尋欄；僅全部片單顯示頂部標籤列
+      elSearchBar.classList.toggle('hidden', !(safeTab === 'home' || safeTab === 'all'));
+      if (elAllTagWrap) elAllTagWrap.classList.toggle('hidden', safeTab !== 'all');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1134,6 +1148,9 @@
     elSearchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
       elClearSearch.classList.toggle('hidden', !searchQuery);
+      if (activeTab === 'home' && searchQuery.trim()) {
+        switchTab('all');
+      }
       renderFilteredViews();
     });
 
@@ -1148,6 +1165,13 @@
       tagsExpanded = !tagsExpanded;
       renderTags();
     });
+
+    if (elHomeToggleTagsBtn) {
+      elHomeToggleTagsBtn.addEventListener('click', () => {
+        homeTagsExpanded = !homeTagsExpanded;
+        renderTags();
+      });
+    }
 
     document.getElementById('close-modal-btn').addEventListener('click', closeDetailModal);
     elModal.addEventListener('click', (e) => {
@@ -1181,7 +1205,6 @@
       loadNotesData(),
       loadWikiData(),
       loadSeriesData(),
-      loadWatchlistData(),
     ]).then(() => {
       if (elSyncStatus && elSyncStatus.textContent.includes('載入中')) {
         elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span><span>離線備援</span>`;
