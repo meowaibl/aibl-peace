@@ -2,134 +2,768 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AIBL和平獎｜喵喵看劇</title>
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="description" content="AIBL和平獎（喵喵看劇）— 極簡 AI BL 個人觀影紀錄與片單整理" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AIBL和平獎" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111111',
+            charcoal: '#181818',
+            muted: '#666666',
+            line: '#e5e5e5',
+            surface: '#f5f5f5',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    body {
-      background-color: #0b0f17;
-      color: #f3f4f6;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    :root {
+      --font-base: 18px;
     }
+
+    html, body {
+      font-size: var(--font-base);
+      line-height: 1.65;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .site-title {
+      font-size: 1.55rem;
+      line-height: 1.25;
+    }
+
+    .site-subtitle {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .nav-btn,
+    .action-btn {
+      font-size: 0.85rem !important;
+      min-height: 36px;
+      padding: 6px 12px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tag-pill {
+      font-size: 0.88rem !important;
+      min-height: 36px;
+      padding: 5px 12px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 排序按鈕樣式 */
+    .sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sort-btn {
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #e5e5e5;
+      background: #ffffff;
+      color: #181818;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sort-btn:hover {
+      background: #f5f5f5;
+    }
+    .sort-btn.is-active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+      font-weight: 600;
+    }
+
+    /* 標籤欄：預設收合（約 2 行），展開最多 5 行 */
+    .tags-collapsed {
+      max-height: 5.3rem;
+      overflow: hidden;
+    }
+    .tags-expanded-5 {
+      max-height: 13.5rem;
+      overflow-y: auto;
+    }
+
+    .search-input {
+      font-size: 1rem !important;
+      min-height: 44px;
+    }
+
+    /* 片單內容文字放大 1-2 號 */
+    .card-title {
+      font-size: 1.35rem !important;
+      line-height: 1.35;
+    }
+
+    .card-meta,
+    .review-text {
+      font-size: 1.12rem !important;
+      line-height: 1.65;
+    }
+
+    .stars {
+      font-size: 1.2rem !important;
+      letter-spacing: 2px;
+    }
+
+    .site-footer {
+      font-size: 0.78rem !important;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .card {
+      cursor: pointer;
+    }
+
+    /* 輪播小縮圖（維持直式） */
+    .poster-carousel {
+      width: 4.75rem;   /* 約 76px */
+      height: 6.35rem;  /* 約 102px */
+    }
+
+    /* 片單卡片與詳情彈窗：橫式頂端滿寬 16:9 + 防切頭 */
+    .poster-card-banner,
+    .poster-modal-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #e5e5e5;
+    }
+    .poster-card-banner img,
+    .poster-modal-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tap-active:active {
+      transform: scale(0.97);
+    }
+
     .line-clamp-3 {
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <header class="sticky top-0 z-30 bg-gray-950/90 backdrop-blur border-b border-gray-800">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-bold tracking-wide text-pink-300">
-          AIBL和平獎 <span class="text-sm font-normal text-gray-400">喵喵看劇</span>
-        </h1>
-        <p id="statusText" class="text-xs text-gray-400">正在同步 Google 試算表資料…</p>
+<body class="bg-neutral-100 text-ink antialiased selection:bg-ink selection:text-white">
+  <div class="min-h-screen max-w-xl mx-auto bg-white shadow-sm flex flex-col border-x border-line">
+
+    <!-- 頂端標題與導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-line">
+      <div class="px-4 pt-4 pb-2 flex items-start justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline justify-between gap-2">
+            <h1 class="site-title font-bold tracking-tight text-ink truncate text-left">AIBL和平獎</h1>
+            <p class="site-subtitle text-muted font-medium text-right shrink-0">喵喵看劇</p>
+          </div>
+        </div>
+        <div id="sync-status" class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-muted shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span>
+          <span>載入中</span>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+
+      <!-- 頂端導覽列 -->
+      <nav class="px-4 pb-3 flex items-center justify-end gap-2 relative" aria-label="主導覽">
+        <button data-tab="home" class="nav-btn shrink-0 rounded-full font-medium transition-colors bg-ink text-white tap-active">首頁</button>
+        <button data-tab="all" class="nav-btn shrink-0 rounded-full font-medium transition-colors bg-surface text-charcoal border border-line hover:bg-neutral-200 tap-active">全部片單</button>
+
+        <div class="relative">
+          <button
+            id="more-menu-btn"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="true"
+            class="nav-btn shrink-0 rounded-full font-medium transition-colors bg-surface text-charcoal border border-line hover:bg-neutral-200 tap-active gap-1"
+          >
+            <span>更多...</span>
+            <span class="text-[10px] leading-none">▾</span>
+          </button>
+
+          <div
+            id="more-menu-dropdown"
+            class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-line rounded-2xl shadow-lg py-1.5 z-40 fade-in"
+          >
+            <button data-tab="notes" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">碎碎唸</button>
+            <button data-tab="wiki" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">小知識</button>
+            <button data-tab="special" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">系列推</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- 搜尋與標籤區（搜尋欄在「首頁」與「全部片單」皆顯示；標籤列在「全部片單」顯示） -->
+    <section id="search-filter-bar" class="px-4 pt-3.5 pb-3 border-b border-line bg-white">
+      <div class="relative">
+        <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
+        </svg>
         <input
-          id="searchInput"
+          id="search-input"
           type="search"
-          placeholder="搜尋劇名、標籤、作者、感想…"
-          class="bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-pink-400"
+          placeholder="搜尋劇名 / 標籤 / 感想 / 作者..."
+          class="search-input w-full pl-9 pr-9 py-2.5 bg-surface border border-line rounded-xl text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-ink focus:bg-white transition-all"
         />
-        <select
-          id="sortSelect"
-          class="bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-pink-400"
-        >
-          <option value="recordedDesc">排序：最新收錄</option>
-          <option value="updatedDesc">排序：最新更新</option>
-          <option value="ratingDesc">排序：星等由高到低</option>
-          <option value="titleAsc">排序：劇名 A-Z</option>
-        </select>
         <button
-          id="reloadBtn"
-          type="button"
-          class="bg-pink-600 hover:bg-pink-500 text-white text-sm px-3 py-1.5 rounded-lg transition"
+          id="clear-search-btn"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1"
+          aria-label="清除搜尋"
         >
-          重新整理
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
-    </div>
-  </header>
 
-  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
-    <section id="filterBar" class="bg-gray-900/70 border border-gray-800 rounded-xl p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-sm font-medium text-gray-200">標籤篩選（6 欄複選合併）</span>
-        <button id="clearFiltersBtn" type="button" class="text-xs text-pink-300 hover:underline">清除篩選</button>
+      <div id="all-tag-filter-wrap" class="hidden mt-2.5 flex items-start gap-2">
+        <div id="tag-list" class="flex-1 flex flex-wrap gap-1.5 tags-collapsed transition-all duration-200"></div>
+        <button
+          id="toggle-tags-btn"
+          class="action-btn shrink-0 rounded-full font-medium border border-ink bg-white text-ink hover:bg-ink hover:text-white transition-colors tap-active whitespace-nowrap"
+        >
+          看更多 &gt;
+        </button>
       </div>
-      <div id="tagChips" class="flex flex-wrap gap-1.5"></div>
     </section>
 
-    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
-  </main>
+    <!-- 主內容區 -->
+    <main class="flex-1 pb-10">
 
-  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-      <div class="relative aspect-video w-full bg-gray-950 overflow-hidden rounded-t-2xl">
-        <img id="modalImg" src="" alt="" class="w-full h-full object-cover object-top" />
-        <button
-          id="closeModalBtn"
-          type="button"
-          class="absolute top-3 right-3 bg-gray-950/80 hover:bg-gray-800 text-white rounded-full w-9 h-9 flex items-center justify-center"
-          aria-label="關閉"
-        >
-          ✕
+      <!-- 分頁：首頁 -->
+      <div id="view-home" class="fade-in divide-y divide-line">
+        <!-- 1. 脆貼文式分享（更新日期 新到舊） -->
+        <section class="py-5">
+          <div class="px-4 mb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-ink">🔥 最新動態</h2>
+            <button data-goto="all" class="text-xs font-medium text-muted hover:text-ink transition-colors">看更多 &gt;</button>
+          </div>
+          <div id="threads-carousel" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pb-1"></div>
+        </section>
+
+        <!-- 2. 碎碎唸 -->
+        <section class="py-5 px-4">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-ink">💬 碎碎唸</h2>
+            <button data-goto="notes" class="text-xs font-medium text-muted hover:text-ink transition-colors shrink-0">看更多 &gt;</button>
+          </div>
+          <div id="home-notes-list" class="relative pl-4 border-l border-line space-y-3"></div>
+        </section>
+
+        <!-- 3. 標籤欄（展開最多 5 行收合） -->
+        <section class="py-5 px-4">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-ink">🏷️ 標籤篩選</h2>
+            <button
+              id="home-toggle-tags-btn"
+              type="button"
+              class="action-btn shrink-0 rounded-full font-medium border border-ink bg-white text-ink hover:bg-ink hover:text-white transition-colors tap-active whitespace-nowrap"
+            >
+              展開更多 &gt;
+            </button>
+          </div>
+          <div id="home-tag-list" class="flex flex-wrap gap-1.5 tags-collapsed transition-all duration-200"></div>
+        </section>
+      </div>
+
+      <!-- 分頁：全部片單 -->
+      <div id="view-all" class="hidden fade-in px-4 py-5">
+        <div class="mb-2.5 flex items-center justify-between">
+          <h2 class="text-base font-bold text-ink">全部片單</h2>
+          <span id="all-filtered-count" class="text-xs text-muted"></span>
+        </div>
+
+        <!-- 排序下拉選單（可收合展開） -->
+        <div class="relative mb-4" id="all-sort-wrap">
+          <button
+            id="all-sort-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-white text-sm font-medium text-ink hover:bg-surface transition-colors tap-active"
+          >
+            <span id="all-sort-current-label">排序：收錄日期 新→舊</span>
+            <span id="all-sort-caret" class="text-xs text-muted transition-transform">▾</span>
+          </button>
+
+          <div
+            id="all-sort-bar"
+            class="hidden mt-2 sort-bar p-2 rounded-2xl bg-surface border border-line fade-in"
+            role="group"
+            aria-label="全部片單排序"
+          >
+            <button type="button" class="sort-btn is-active tap-active" data-sort="recorded_desc" data-label="收錄日期 新→舊">收錄日期 新→舊</button>
+            <button type="button" class="sort-btn tap-active" data-sort="recorded_asc" data-label="收錄日期 舊→新">收錄日期 舊→新</button>
+            <button type="button" class="sort-btn tap-active" data-sort="rating_desc" data-label="星等排名 高→低">星等排名 高→低</button>
+            <button type="button" class="sort-btn tap-active" data-sort="rating_asc" data-label="星等排名 低→高">星等排名 低→高</button>
+          </div>
+        </div>
+
+        <div id="all-cards-grid" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <!-- 分頁：碎碎唸 -->
+      <div id="view-notes" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">💬 碎碎唸</h2>
+          <p class="text-xs text-muted mt-1">看劇短感想、發瘋語錄與嗑 CP 瞬間</p>
+        </div>
+        <div id="notes-list-full" class="relative pl-4 border-l border-line space-y-3"></div>
+      </div>
+
+      <!-- 分頁：小知識 -->
+      <div id="view-wiki" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">小知識</h2>
+          <p class="text-xs text-muted mt-1">常見耽美設定與名詞速查</p>
+        </div>
+        <div id="wiki-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 分頁：系列推 -->
+      <div id="view-special" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">系列推</h2>
+          <p class="text-xs text-muted mt-1">系列作與主題精選推薦（點擊已收錄劇名可直接開啟片單）</p>
+        </div>
+        <div id="special-list" class="space-y-4"></div>
+      </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer mt-auto px-4 py-6 border-t border-line bg-surface text-center">
+      <p class="text-neutral-500 mb-1.5">© 2026 AIBL和平獎</p>
+      <p class="text-muted">
+        本站為個人觀影紀錄。<br />
+        所有圖片與影音版權均歸原作者及原平台所有。<br />
+        如有侵權或需撤除，請透過
+        <a href="https://www.threads.com/@meowball2026?hl=zh-tw" target="_blank" rel="noopener noreferrer" class="underline text-ink hover:text-charcoal font-medium">Threads</a>
+        聯繫。
+      </p>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-ink text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <!-- 詳情抽屜 / 彈窗 -->
+  <div id="detail-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-[1px]">
+    <div class="bg-white w-full max-w-xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col border border-line shadow-xl fade-in">
+      <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted">片單詳情</span>
+        <button id="close-modal-btn" class="p-1.5 rounded-full hover:bg-surface text-ink tap-active" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 id="modalTitle" class="text-xl font-bold text-white"></h2>
-            <p id="modalMeta" class="text-xs text-gray-400 mt-1"></p>
-          </div>
-          <span id="modalRating" class="text-sm font-semibold text-amber-300"></span>
-        </div>
-        <p id="modalSummary" class="text-sm text-gray-200 leading-relaxed whitespace-pre-line"></p>
-        <div id="modalTags" class="flex flex-wrap gap-1.5"></div>
-        <div class="bg-gray-950/70 border border-gray-800 rounded-xl p-3.5">
-          <div class="text-xs text-pink-300 font-medium mb-1">觀影感想</div>
-          <p id="modalReview" class="text-sm text-gray-200 whitespace-pre-line"></p>
-        </div>
-        <div id="modalLinks" class="flex flex-wrap gap-2 pt-1"></div>
-      </div>
+      <div id="detail-modal-body" class="overflow-y-auto"></div>
     </div>
   </div>
 
   <script>
     const SHEET_ID = '1hd4XDthFYJGpxCmjfUdwohKHo1qF0HsncgG-E2zvXTc';
-    const MAIN_SHEET_NAME = 'AI BL 觀後記錄';
-    const FALLBACK_IMG = 'https://meowaibl.github.io/aiblimg/BL021.PNG';
+    const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('AI BL 觀後記錄')}`;
+    const WIKI_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('小知識')}`;
+    const NOTES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('碎碎唸')}`;
+    const SERIES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('系列推')}`;
+    const THREADS_PROFILE_URL = 'https://www.threads.com/@meowball2026?hl=zh-tw';
+    const DEFAULT_POSTER_SVG =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23181818'/%3E%3Crect x='16' y='16' width='608' height='328' rx='18' fill='none' stroke='%23444' stroke-width='2'/%3E%3Ctext x='320' y='175' text-anchor='middle' fill='%23ffffff' font-size='36' font-family='sans-serif' font-weight='700'%3EAIBL%3C/text%3E%3Ctext x='320' y='215' text-anchor='middle' fill='%23aaaaaa' font-size='18' font-family='sans-serif'%3E%E5%96%B5%E5%96%B5%E7%9C%8B%E5%8A%87%3C/text%3E%3C/svg%3E";
 
-    let allItems = [];
-    let activeTag = '';
+    const DEFAULT_DRAMAS = [
+      {
+        id: 'out-of-line',
+        poster: 'https://placehold.co/640x360/333333/ffffff?text=OUT+OF+LINE',
+        title: 'OUT OF LINE',
+        episodes: '共4集 + 特2',
+        updateDate: '2026/12/19',
+        rating: 5,
+        synopsis: '越界與克制並存的細膩愛戀，人物動態與表情自然度極高，非常有真人劇氛圍。',
+        topBottomTags: ['#高冷攻', '#直球受'],
+        genreTags: ['#BL', '#現代', '#校園', '#青春'],
+        review: '活人感最好的 AI BL 之一！\n特寫鏡頭的眼神跟微表情完全不僵硬，特別篇甜度直接爆表，拜託作者繼續更新。',
+        watchUrl: 'https://www.youtube.com/results?search_query=OUT+OF+LINE+AI+BL',
+        watchUrl2: '',
+        creator: 'CLIFF STUDIO',
+        recordedDate: '2026/12/19',
+        threadsUrl: THREADS_PROFILE_URL,
+      },
+      {
+        id: 'paragon-perfect-hero',
+        poster: 'https://placehold.co/640x360/111111/e5e5e5?text=PARAGON',
+        title: 'PARAGON - Perfect Hero',
+        episodes: '共12集',
+        updateDate: '2026/12/21',
+        rating: 5,
+        synopsis: '融合超能力與英雄題材的熱血作品，視覺衝擊力極強，雙主角互動火花十足。',
+        topBottomTags: ['#美強', '#體格差'],
+        genreTags: ['#BL', '#科幻', '#嚮哨', '#動作'],
+        review: '天啊！肌肉好多、打鬥畫面超帥！原本只是隨便點開看，結果直接一口氣追到最新一集。',
+        watchUrl: 'https://www.youtube.com/results?search_query=PARAGON+Perfect+Hero+AI+BL',
+        watchUrl2: '',
+        creator: '@PARAGON-BL',
+        recordedDate: '2026/12/21',
+        threadsUrl: THREADS_PROFILE_URL,
+      },
+      {
+        id: 'erosion-2',
+        poster: 'https://placehold.co/640x360/262626/f5f5f5?text=%E4%BE%B5%E8%9D%952',
+        title: '侵蝕2',
+        episodes: '共5集',
+        updateDate: '2026/12/20',
+        rating: 4,
+        synopsis: '延續前作暗黑張力與危險氛圍，角色關係在失控與試探之間不斷升溫。',
+        topBottomTags: ['#執著攻', '#強受'],
+        genreTags: ['#BL', '#暗黑', '#懸疑', '#現代'],
+        review: '第二季質感又更上一層樓！眼神戲跟剪輯節奏非常抓人，每集結尾都停在最讓人抓狂的地方。',
+        watchUrl: 'https://www.youtube.com/results?search_query=%E4%BE%B5%E8%9D%952+AI+BL',
+        watchUrl2: '',
+        creator: '@Erosion_Creator',
+        recordedDate: '2026/12/20',
+        threadsUrl: THREADS_PROFILE_URL,
+      },
+      {
+        id: 'no-way-out',
+        poster: 'https://placehold.co/640x360/181818/ffffff?text=NO+WAY+OUT',
+        title: 'NO WAY OUT',
+        episodes: '共7集 + 特別篇1集',
+        updateDate: '2026/12/21',
+        rating: 5,
+        synopsis: '高張力現代都會題材，劇情節奏緊湊、角色情緒轉折細膩，情感張力拉滿。',
+        topBottomTags: ['#強強', '#年上攻'],
+        genreTags: ['#BL', '#現代', '#都市'],
+        review: '一路封神！李泰新教授嘴巴真的不要那麼壞，反差感強到重刷好幾次，畫面跟情緒都太對味了。',
+        watchUrl: 'https://www.youtube.com/results?search_query=NO+WAY+OUT+AI+BL',
+        watchUrl2: '',
+        creator: '@AI_BL_Studio',
+        recordedDate: '2026/12/21',
+        threadsUrl: THREADS_PROFILE_URL,
+      }
+    ];
+
+    const DEFAULT_NOTES = [
+      { date: '2026/12/21', content: '最近 AI BL 的眼神戲真的越來越扯，完全可以原地封神…' }
+    ];
+
+    const WIKI_DATA = [
+      {
+        term: '嚮哨（嚮導 × 哨兵）',
+        desc: '常見於科幻／異能世界觀。哨兵擁有極強的五感與戰鬥能力，但容易失控暴走；嚮導則負責精神安撫與疏導，兩者精神連結與契合度是主要看點。'
+      },
+      {
+        term: 'ABO 設定',
+        desc: '以 Alpha、Beta、Omega 區分第二性別的設定，包含資訊素吸引、易感期／發情期、標記與命定之番等高張力元素。'
+      },
+      {
+        term: 'DS 設定（Dom / Sub）',
+        desc: '偏向心理層面的支配與臣服關係（不同於純肉體），核心在於信任、指令與安全感建立，常伴隨契約與情緒張力。'
+      },
+      {
+        term: 'AI BL 漫劇 / 真人感',
+        desc: '利用生成式 AI 工具製作的耽美短劇，依風格分為「寫實真人感」與「二次元／漫劇感」，常見於 YouTube 與 CLIFF 等平台。'
+      }
+    ];
+
+    const DEFAULT_SERIES = [
+      {
+        title: '古風系列',
+        content: '仙俠、朝堂、江湖宿命感\n• 月下囚（YouTube）\n• 風起長安（CLIFF）'
+      },
+      {
+        title: '漫劇系列',
+        content: '漫畫分鏡節奏、高飽合張力\n• PARAGON - Perfect Hero（YouTube）\n• 零號實驗室（CLIFF）'
+      }
+    ];
+
+    const MORE_TABS = ['notes', 'wiki', 'special'];
+    const ALL_TABS = ['home', 'all', ...MORE_TABS];
+
+    let dramas = [...DEFAULT_DRAMAS];
+    let notesItems = [...DEFAULT_NOTES];
+    let wikiItems = [...WIKI_DATA];
+    let seriesItems = [...DEFAULT_SERIES];
+    let activeTab = 'home';
     let searchQuery = '';
-    let sortMode = 'recordedDesc';
+    let selectedTag = '全部';
+    let tagsExpanded = false;
+    let homeTagsExpanded = false;
+    let allSortMode = 'recorded_desc'; // recorded_desc | recorded_asc | rating_desc | rating_asc
 
-    function escapeHtml(value) {
-      return String(value ?? '')
+    const elSyncStatus = document.getElementById('sync-status');
+    const elSearchBar = document.getElementById('search-filter-bar');
+    const elAllTagWrap = document.getElementById('all-tag-filter-wrap');
+    const elSearchInput = document.getElementById('search-input');
+    const elClearSearch = document.getElementById('clear-search-btn');
+    const elTagList = document.getElementById('tag-list');
+    const elToggleTagsBtn = document.getElementById('toggle-tags-btn');
+    const elHomeTagList = document.getElementById('home-tag-list');
+    const elHomeToggleTagsBtn = document.getElementById('home-toggle-tags-btn');
+    const elAllSortBar = document.getElementById('all-sort-bar');
+    const elAllSortToggleBtn = document.getElementById('all-sort-toggle-btn');
+    const elAllSortCurrentLabel = document.getElementById('all-sort-current-label');
+    const elAllSortCaret = document.getElementById('all-sort-caret');
+    const elAllSortWrap = document.getElementById('all-sort-wrap');
+    const elToast = document.getElementById('toast');
+    const elModal = document.getElementById('detail-modal');
+    const elModalBody = document.getElementById('detail-modal-body');
+
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.remove('opacity-0', 'pointer-events-none');
+      elToast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        elToast.classList.add('opacity-0', 'pointer-events-none');
+        elToast.classList.remove('opacity-100');
+      }, 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/"/g, '&quot;');
     }
 
-    function safeUrl(value) {
-      const trimmed = String(value ?? '').trim();
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return '';
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    function buildCsvUrl(sheetName) {
-      return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+    function formatUpdateDateOnly(raw) {
+      if (!raw) return '';
+      const m = String(raw).match(/(\d{4}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{1,2})/);
+      if (m) return m[1].replace(/\s+/g, '');
+      return String(raw).replace(/[()（）更新:\s]+/g, ' ').trim();
     }
 
-    function parseCsv(text) {
+    function parseDateTimestamp(raw) {
+      const m = String(raw || '').match(/(\d{4})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})/);
+      if (!m) return 0;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() || 0;
+    }
+
+    function parseNumericRating(rating) {
+      if (rating === null || rating === undefined) return null;
+      const raw = String(rating).trim();
+      if (!raw) return null;
+      const numMatch = raw.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*5)?$/);
+      if (numMatch) {
+        const val = Number(numMatch[1]);
+        return Number.isFinite(val) && val > 0 ? Math.min(5, val) : null;
+      }
+      const cleaned = raw.replace(/[☆✩✪\-]/g, '').match(/[★✶*]/g);
+      if (!cleaned || cleaned.length === 0) return null;
+      return Math.min(5, cleaned.length);
+    }
+
+    function sortByUpdateDateDesc(list) {
+      return [...list].sort((a, b) => {
+        const ta = parseDateTimestamp(a.updateDate) || parseDateTimestamp(a.recordedDate);
+        const tb = parseDateTimestamp(b.updateDate) || parseDateTimestamp(b.recordedDate);
+        return tb - ta;
+      });
+    }
+
+    function sortAllDramas(list, mode = allSortMode) {
+      return [...list].sort((a, b) => {
+        if (mode === 'recorded_desc' || mode === 'recorded_asc') {
+          const ta = parseDateTimestamp(a.recordedDate) || parseDateTimestamp(a.updateDate);
+          const tb = parseDateTimestamp(b.recordedDate) || parseDateTimestamp(b.updateDate);
+          if (ta === tb) return 0;
+          return mode === 'recorded_desc' ? tb - ta : ta - tb;
+        }
+        const ra = parseNumericRating(a.rating);
+        const rb = parseNumericRating(b.rating);
+        if (ra === null && rb === null) return 0;
+        if (ra === null) return 1;  // 未評分排最後
+        if (rb === null) return -1;
+        if (ra === rb) {
+          const ta = parseDateTimestamp(a.recordedDate) || parseDateTimestamp(a.updateDate);
+          const tb = parseDateTimestamp(b.recordedDate) || parseDateTimestamp(b.updateDate);
+          return tb - ta;
+        }
+        return mode === 'rating_desc' ? rb - ra : ra - rb;
+      });
+    }
+
+    function formatSolidStars(rating) {
+      const val = parseNumericRating(rating);
+      if (val === null) return '';
+      return '★'.repeat(Math.max(1, Math.round(val)));
+    }
+
+    function formatSafeUrl(url) {
+      const raw = String(url || '').trim();
+      return /^https?:\/\//i.test(raw) ? raw : '#';
+    }
+
+    /* YouTube 連結自動抽縮圖 */
+    function getYouTubeThumb(url) {
+      if (!url) return '';
+      const m = String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : '';
+    }
+
+    /* 解析雙平台／多平台觀看連結 */
+    function detectPlatformLabel(url) {
+      const u = String(url || '').toLowerCase();
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+      if (u.includes('novelaplay.app')) return 'NovelaPlay';
+      if (u.includes('cliff')) return 'CLIFF';
+      return '前往觀看';
+    }
+
+    function parseWatchLinks(rawPrimary, rawSecondary = '') {
+      const results = [];
+      const pushEntry = (entry) => {
+        const s = String(entry || '').trim();
+        if (!s) return;
+        let label = '';
+        let url = s;
+        if (s.includes('|')) {
+          const parts = s.split('|');
+          label = parts[0].trim();
+          url = parts.slice(1).join('|').trim();
+        }
+        const safe = formatSafeUrl(url);
+        if (safe === '#') return;
+        if (!label) label = detectPlatformLabel(safe);
+        if (!results.some(r => r.url === safe)) {
+          results.push({ label, url: safe });
+        }
+      };
+
+      String(rawPrimary || '').split(/[\n]+/).forEach(pushEntry);
+      String(rawSecondary || '').split(/[\n]+/).forEach(pushEntry);
+      return results;
+    }
+
+    function getPrimaryWatchUrl(d) {
+      const links = parseWatchLinks(d.watchUrl, d.watchUrl2);
+      return links.length ? links[0].url : '#';
+    }
+
+    function resolvePosterUrl(rawPoster, watchUrl, watchUrl2 = '') {
+      const safePoster = formatSafeUrl(rawPoster);
+      if (safePoster !== '#') return safePoster;
+      const links = parseWatchLinks(watchUrl, watchUrl2);
+      for (const item of links) {
+        const ytThumb = getYouTubeThumb(item.url);
+        if (ytThumb) return ytThumb;
+      }
+      return DEFAULT_POSTER_SVG;
+    }
+
+    function buildWatchButtonsHtml(d, sizeClass = 'action-btn', extraClass = 'rounded-xl') {
+      const links = parseWatchLinks(d.watchUrl, d.watchUrl2);
+      if (links.length === 0) {
+        return `<span class="${sizeClass} flex-1 text-center ${extraClass} bg-neutral-200 text-muted cursor-not-allowed">尚無連結</span>`;
+      }
+      if (links.length === 1) {
+        return `<a href="${escapeHtml(links[0].url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="${sizeClass} flex-1 text-center ${extraClass} bg-ink text-white hover:bg-charcoal transition-colors tap-active">前往觀看</a>`;
+      }
+      return links.slice(0, 2).map((item, idx) => {
+        const style = idx === 0
+          ? 'bg-ink text-white hover:bg-charcoal'
+          : 'bg-charcoal/90 text-white hover:bg-ink';
+        return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="${sizeClass} flex-1 text-center ${extraClass} ${style} transition-colors tap-active whitespace-nowrap">${escapeHtml(item.label)}</a>`;
+      }).join('');
+    }
+
+    function getThreadsUrl(drama) {
+      const candidate = formatSafeUrl(drama && drama.threadsUrl);
+      return candidate !== '#' ? candidate : THREADS_PROFILE_URL;
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製分享連結');
+      } catch (err) {
+        showToast('無法複製連結');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function handleShare(title, url) {
+      const shareText = `【AIBL和平獎】推薦：${title}`;
+      const shareUrl = formatSafeUrl(url) !== '#' ? url : window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: shareText, text: shareText, url: shareUrl }).catch(() => {});
+      } else {
+        copyTextToClipboard(`${shareText} ${shareUrl}`);
+      }
+    }
+
+    function parseCSV(text) {
       const rows = [];
       let row = [];
       let cell = '';
@@ -138,7 +772,6 @@
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         const next = text[i + 1];
-
         if (ch === '"' && inQuotes && next === '"') {
           cell += '"';
           i++;
@@ -150,88 +783,125 @@
         } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
           if (ch === '\r' && next === '\n') i++;
           row.push(cell.trim());
-          if (row.some(v => v !== '')) rows.push(row);
+          if (row.some(Boolean)) rows.push(row);
           row = [];
           cell = '';
         } else {
           cell += ch;
         }
       }
-      if (cell.length > 0 || row.length > 0) {
+      if (cell.length || row.length) {
         row.push(cell.trim());
-        if (row.some(v => v !== '')) rows.push(row);
+        if (row.some(Boolean)) rows.push(row);
       }
       return rows;
-    }
-
-    function findColumnIndex(headers, candidates, fallbackIndex = -1) {
-      const normalized = headers.map(h =>
-        String(h || '')
-          .replace(/[()（）\s]/g, '')
-          .toLowerCase()
-      );
-      for (const candidate of candidates) {
-        const target = candidate.replace(/[()（）\s]/g, '').toLowerCase();
-        const exact = normalized.findIndex(h => h === target);
-        if (exact !== -1) return exact;
-        const partial = normalized.findIndex(h => h.includes(target));
-        if (partial !== -1) return partial;
-      }
-      return fallbackIndex;
     }
 
     function parseTagField(raw) {
       if (!raw) return [];
       return String(raw)
-        .split(/[,，、;；|\n\r]+|\s+(?=#)/)
-        .map(t => t.trim().replace(/^#+/, '').trim())
-        .filter(Boolean);
+        .split(/[,，、;；|\n\r\s#]+/)
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => (t.startsWith('#') ? t : `#${t}`));
     }
 
-    function parseDateValue(str) {
-      if (!str) return 0;
-      const match = String(str).match(/(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
-      if (!match) return 0;
-      const y = Number(match[1]);
-      const m = Number(match[2]) - 1;
-      const d = Number(match[3]);
-      return new Date(y, m, d).getTime();
+    function findColumnIndex(headers, candidates, fallbackIdx) {
+      const normalized = headers.map(h => String(h || '').replace(/\s+/g, '').toLowerCase());
+      for (const name of candidates) {
+        const target = name.replace(/\s+/g, '').toLowerCase();
+        const found = normalized.findIndex(h => h.includes(target));
+        if (found !== -1) return found;
+      }
+      return fallbackIdx;
     }
 
-    function extractYouTubeId(url) {
-      if (!url) return '';
-      const match = String(url).match(
-        /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/
-      );
-      return match ? match[1] : '';
+    function getAllUniqueTags() {
+      const set = new Set();
+      dramas.forEach(d => {
+        (d.topBottomTags || []).forEach(t => set.add(t));
+        (d.genreTags || []).forEach(t => set.add(t));
+      });
+      return ['全部', ...Array.from(set)];
     }
 
-    function resolveBannerUrl(rawImg, watchUrl, watchUrl2) {
-      const validImg = safeUrl(rawImg);
-      if (validImg) return validImg;
-      const ytId = extractYouTubeId(watchUrl) || extractYouTubeId(watchUrl2);
-      if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-      return FALLBACK_IMG;
+    function buildTagButtonsHtml(tags) {
+      return tags.map(tag => {
+        const active = selectedTag === tag;
+        return `
+          <button
+            type="button"
+            data-tag="${escapeHtml(tag)}"
+            class="tag-pill rounded-full font-medium border transition-colors tap-active ${
+              active ? 'bg-ink text-white border-ink' : 'bg-white text-charcoal border-line hover:bg-surface'
+            }"
+          >${escapeHtml(tag)}</button>
+        `;
+      }).join('');
+    }
+
+    function renderTags() {
+      const tags = getAllUniqueTags();
+
+      // 全部片單的標籤列
+      if (elTagList && elToggleTagsBtn) {
+        elTagList.classList.toggle('tags-collapsed', !tagsExpanded);
+        elTagList.classList.toggle('tags-expanded-5', tagsExpanded);
+        elToggleTagsBtn.textContent = tagsExpanded ? '收合' : '看更多 >';
+        elTagList.innerHTML = buildTagButtonsHtml(tags);
+        elTagList.querySelectorAll('[data-tag]').forEach(btn => {
+          btn.onclick = () => {
+            selectedTag = btn.dataset.tag;
+            renderTags();
+            renderFilteredViews();
+          };
+        });
+      }
+
+      // 首頁的標籤欄（收合 / 展開 5 行）
+      if (elHomeTagList && elHomeToggleTagsBtn) {
+        elHomeTagList.classList.toggle('tags-collapsed', !homeTagsExpanded);
+        elHomeTagList.classList.toggle('tags-expanded-5', homeTagsExpanded);
+        elHomeToggleTagsBtn.textContent = homeTagsExpanded ? '收合' : '展開更多 >';
+        elHomeTagList.innerHTML = buildTagButtonsHtml(tags);
+        elHomeTagList.querySelectorAll('[data-tag]').forEach(btn => {
+          btn.onclick = () => {
+            selectedTag = btn.dataset.tag;
+            renderTags();
+            switchTab('all');
+            renderFilteredViews();
+          };
+        });
+      }
+    }
+
+    function getFilteredDramas() {
+      const q = (searchQuery || '').trim().toLowerCase();
+      const filtered = dramas.filter(d => {
+        const allTags = [...(d.topBottomTags || []), ...(d.genreTags || [])];
+        const tagMatch = selectedTag === '全部' || allTags.includes(selectedTag);
+        if (!q) return tagMatch;
+        const hay = [d.title, d.synopsis, d.review, d.creator, ...allTags].join(' ').toLowerCase();
+        return tagMatch && hay.includes(q);
+      });
+      return sortAllDramas(filtered, allSortMode);
     }
 
     async function loadSheetData() {
-      const statusText = document.getElementById('statusText');
-      statusText.textContent = '正在同步 Google 試算表資料…';
-
       try {
-        const res = await fetch(buildCsvUrl(MAIN_SHEET_NAME), { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network response not ok');
         const csvText = await res.text();
-        const rows = parseCsv(csvText);
-        if (rows.length < 2) throw new Error('試算表無資料列');
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) throw new Error('Empty sheet');
 
         const headers = rows[0];
-        const idxImg = findColumnIndex(headers, ['宣傳圖', '封面', '圖片', 'image'], 0);
-        const idxTitle = findColumnIndex(headers, ['劇名', '名稱', 'title'], 1);
-        const idxEpisode = findColumnIndex(headers, ['最新集數', '集數', 'episode'], 2);
-        const idxUpdated = findColumnIndex(headers, ['更新日期', '更新', 'updated'], 3);
+        const idxPoster = findColumnIndex(headers, ['宣傳圖', '海報', 'poster'], 0);
+        const idxTitle = findColumnIndex(headers, ['劇名', '片名', 'title'], 1);
+        const idxEpisodes = findColumnIndex(headers, ['最新集數', '集數', 'episodes'], 2);
+        const idxUpdateDate = findColumnIndex(headers, ['更新日期', '日期', 'date'], 3);
         const idxRating = findColumnIndex(headers, ['星等', '評分', 'rating'], 4);
-        const idxSummary = findColumnIndex(headers, ['簡介', 'summary'], 5);
+        const idxSynopsis = findColumnIndex(headers, ['簡介', 'synopsis'], 5);
 
         // 6 個獨立複選標籤欄位（G~L 欄）
         const idxTop = findColumnIndex(headers, ['攻屬性'], 6);
@@ -241,303 +911,579 @@
         const idxStyle = findColumnIndex(headers, ['劇情風格'], 10);
         const idxPlatform = findColumnIndex(headers, ['平台'], 11);
 
-        // 後續欄位（M~S 欄）
+        // 順移後的後續欄位（M~R 欄）
         const idxReview = findColumnIndex(headers, ['觀影感想', '個人感想', '感想', 'review'], 12);
         const idxWatchUrl = findColumnIndex(headers, ['觀看平台連結', '連結', 'watch'], 13);
-        const idxWatchUrl2 = findColumnIndex(headers, ['第二平台連結', '第二平台', '備用連結', 'watch2'], 14);
-        const idxCreator = findColumnIndex(headers, ['社群(作者社群帳號)', '社群', '作者', 'creator'], 15);
+        const idxWatchUrl2 = findColumnIndex(headers, ['第二平台', '備用連結', '第二觀看平台', 'watch2'], 14);
+        const idxCreator = findColumnIndex(headers, ['社群', '作者', 'creator'], 15);
         const idxRecordedDate = findColumnIndex(headers, ['收錄日期', 'recorded'], 16);
-        const idxThreadsUrl = findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threads'], 17);
-        const idxSpecial = findColumnIndex(headers, ['特別推分類', '特別推'], 18);
+        const idxThreadsUrl = findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threadsurl', 'threads'], 17);
 
-        allItems = rows
-          .slice(1)
-          .map((cols, index) => {
-            const title = (cols[idxTitle] || '').trim();
-            if (!title) return null;
+        const parsed = rows.slice(1).map((cols, idx) => {
+          const title = cols[idxTitle] || '';
+          if (!title) return null;
 
-            const topTags = idxTop >= 0 ? parseTagField(cols[idxTop]) : [];
-            const bottomTags = idxBottom >= 0 ? parseTagField(cols[idxBottom]) : [];
-            const worldTags = idxWorld >= 0 ? parseTagField(cols[idxWorld]) : [];
-            const themeTags = idxTheme >= 0 ? parseTagField(cols[idxTheme]) : [];
-            const styleTags = idxStyle >= 0 ? parseTagField(cols[idxStyle]) : [];
-            const platformTags = idxPlatform >= 0 ? parseTagField(cols[idxPlatform]) : [];
+          const topBottomTags = Array.from(new Set([
+            ...(idxTop >= 0 ? parseTagField(cols[idxTop]) : []),
+            ...(idxBottom >= 0 ? parseTagField(cols[idxBottom]) : []),
+          ]));
 
-            const topBottomTags = Array.from(new Set([...topTags, ...bottomTags]));
-            const genreTags = Array.from(new Set([...worldTags, ...themeTags, ...styleTags, ...platformTags]));
-            const allTags = Array.from(new Set([...topBottomTags, ...genreTags]));
+          const genreTags = Array.from(new Set([
+            ...(idxWorld >= 0 ? parseTagField(cols[idxWorld]) : []),
+            ...(idxTheme >= 0 ? parseTagField(cols[idxTheme]) : []),
+            ...(idxStyle >= 0 ? parseTagField(cols[idxStyle]) : []),
+            ...(idxPlatform >= 0 ? parseTagField(cols[idxPlatform]) : []),
+          ]));
 
-            const watchUrl = idxWatchUrl >= 0 ? safeUrl(cols[idxWatchUrl]) : '';
-            const watchUrl2 = idxWatchUrl2 >= 0 ? safeUrl(cols[idxWatchUrl2]) : '';
-            const threadsUrl = idxThreadsUrl >= 0 ? safeUrl(cols[idxThreadsUrl]) : '';
-            const rawImg = idxImg >= 0 ? (cols[idxImg] || '') : '';
-            const ratingNum = parseFloat(cols[idxRating] || '0') || 0;
-            const updatedText = idxUpdated >= 0 ? (cols[idxUpdated] || '') : '';
-            const recordedText = idxRecordedDate >= 0 ? (cols[idxRecordedDate] || '') : '';
+          const rating = idxRating >= 0 ? cols[idxRating] : '';
+          const rawWatchUrl = idxWatchUrl >= 0 ? (cols[idxWatchUrl] || '') : '';
+          const rawWatchUrl2 = idxWatchUrl2 >= 0 ? (cols[idxWatchUrl2] || '') : '';
+          const rawThreadsUrl = idxThreadsUrl >= 0 ? cols[idxThreadsUrl] : '';
 
-            return {
-              id: index,
-              title,
-              episode: idxEpisode >= 0 ? (cols[idxEpisode] || '') : '',
-              updatedText,
-              updatedTs: parseDateValue(updatedText),
-              rating: ratingNum,
-              summary: idxSummary >= 0 ? (cols[idxSummary] || '') : '',
-              topTags,
-              bottomTags,
-              worldTags,
-              themeTags,
-              styleTags,
-              platformTags,
-              topBottomTags,
-              genreTags,
-              allTags,
-              review: idxReview >= 0 ? (cols[idxReview] || '') : '',
-              watchUrl,
-              watchUrl2,
-              creator: idxCreator >= 0 ? (cols[idxCreator] || '').replace(/\r?\n/g, ' ').trim() : '',
-              recordedText,
-              recordedTs: parseDateValue(recordedText),
-              threadsUrl,
-              special: idxSpecial >= 0 ? (cols[idxSpecial] || '') : '',
-              bannerUrl: resolveBannerUrl(rawImg, watchUrl, watchUrl2),
-            };
-          })
-          .filter(Boolean);
+          return {
+            id: `sheet-${idx}`,
+            poster: resolvePosterUrl(cols[idxPoster], rawWatchUrl, rawWatchUrl2),
+            title,
+            episodes: cols[idxEpisodes] || '更新中',
+            updateDate: cols[idxUpdateDate] || '',
+            rating,
+            synopsis: cols[idxSynopsis] || '',
+            topBottomTags,
+            genreTags,
+            review: cols[idxReview] || '',
+            watchUrl: rawWatchUrl,
+            watchUrl2: rawWatchUrl2,
+            creator: cols[idxCreator] || '未標註',
+            recordedDate: cols[idxRecordedDate] || cols[idxUpdateDate] || '',
+            threadsUrl: formatSafeUrl(rawThreadsUrl) !== '#' ? rawThreadsUrl : THREADS_PROFILE_URL,
+          };
+        }).filter(Boolean);
 
-        renderTagChips();
-        renderCards();
-        statusText.textContent = `已載入 ${allItems.length} 部作品（6 欄複選標籤已同步）`;
+        if (parsed.length > 0) {
+          dramas = parsed;
+          elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span><span>已同步</span>`;
+          renderAll();
+        }
       } catch (err) {
-        console.error(err);
-        statusText.textContent = `資料讀取失敗：${err.message}`;
+        elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span><span>離線備援</span>`;
       }
     }
 
-    function renderTagChips() {
-      const container = document.getElementById('tagChips');
-      const countMap = new Map();
-      allItems.forEach(item => {
-        item.allTags.forEach(tag => {
-          countMap.set(tag, (countMap.get(tag) || 0) + 1);
+    async function loadNotesData() {
+      try {
+        const res = await fetch(NOTES_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const rows = parseCSV(await res.text());
+        if (rows.length <= 1) return;
+        const headers = rows[0];
+        const idxDate = findColumnIndex(headers, ['日期', 'date'], 0);
+        const idxContent = findColumnIndex(headers, ['內容', 'content'], 1);
+        const parsed = rows.slice(1).map(cols => {
+          const date = (cols[idxDate] || '').trim();
+          const content = (cols[idxContent] || '').trim();
+          return (date || content) ? { date, content } : null;
+        }).filter(Boolean);
+        if (parsed.length > 0) {
+          notesItems = parsed;
+          renderHomeExtras();
+          renderStaticTabs();
+        }
+      } catch (_) {}
+    }
+
+    async function loadWikiData() {
+      try {
+        const res = await fetch(WIKI_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const rows = parseCSV(await res.text());
+        if (rows.length <= 1) return;
+        const headers = rows[0];
+        const idxTitle = findColumnIndex(headers, ['標題', '名詞', 'title'], 0);
+        const idxDesc = findColumnIndex(headers, ['解說', '說明', 'desc'], 1);
+        const parsed = rows.slice(1).map(cols => {
+          const term = (cols[idxTitle] || '').trim();
+          const desc = (cols[idxDesc] || '').trim();
+          return term ? { term, desc } : null;
+        }).filter(Boolean);
+        if (parsed.length > 0) {
+          wikiItems = parsed;
+          renderStaticTabs();
+        }
+      } catch (_) {}
+    }
+
+    async function loadSeriesData() {
+      try {
+        const res = await fetch(SERIES_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const rows = parseCSV(await res.text());
+        if (rows.length <= 1) return;
+        const headers = rows[0];
+        const idxTitle = findColumnIndex(headers, ['標題', 'title'], 0);
+        const idxContent = findColumnIndex(headers, ['內容', 'content'], 1);
+        const parsed = rows.slice(1).map(cols => {
+          const title = (cols[idxTitle] || '').trim();
+          const content = (cols[idxContent] || '').trim();
+          return (title || content) ? { title, content } : null;
+        }).filter(Boolean);
+        if (parsed.length > 0) {
+          seriesItems = parsed;
+          renderStaticTabs();
+        }
+      } catch (_) {}
+    }
+
+    /* 系列推劇名自動超連結（含 placeholder 保護與忽略大小寫匹配） */
+    function linkifySeriesContent(text) {
+      let html = escapeHtml(text || '');
+      const placeholders = [];
+      const sortedDramas = [...dramas]
+        .filter(d => d.title && d.title.trim().length >= 2)
+        .sort((a, b) => b.title.length - a.title.length);
+
+      sortedDramas.forEach(d => {
+        const fullTitle = d.title.trim();
+        const baseTitle = fullTitle.split(/[\(（]/)[0].trim();
+        const candidates = [fullTitle];
+        if (baseTitle.length >= 2 && baseTitle !== fullTitle) {
+          candidates.push(baseTitle);
+        }
+
+        candidates.forEach(cand => {
+          const escapedCand = escapeHtml(cand);
+          const re = new RegExp(escapeRegExp(escapedCand), 'gi');
+          html = html.replace(re, (match) => {
+            const token = `__LINK_TOKEN_${placeholders.length}__`;
+            placeholders.push(
+              `<button type="button" data-detail="${escapeHtml(d.id)}" class="underline font-semibold text-ink hover:text-charcoal cursor-pointer">${match}</button>`
+            );
+            return token;
+          });
         });
       });
 
-      const sortedTags = Array.from(countMap.entries()).sort(
-        (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant')
-      );
-
-      container.innerHTML = sortedTags
-        .map(([tag, count]) => {
-          const isActive = activeTag === tag;
-          return `
-            <button
-              type="button"
-              data-tag="${escapeHtml(tag)}"
-              class="tag-btn px-2.5 py-1 rounded-full text-xs border transition ${
-                isActive
-                  ? 'bg-pink-600 border-pink-400 text-white'
-                  : 'bg-gray-950 border-gray-700 text-gray-300 hover:border-pink-400/60'
-              }"
-            >
-              #${escapeHtml(tag)} <span class="opacity-70">${count}</span>
-            </button>
-          `;
-        })
-        .join('');
-
-      container.querySelectorAll('.tag-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tag = btn.dataset.tag || '';
-          activeTag = activeTag === tag ? '' : tag;
-          renderTagChips();
-          renderCards();
-        });
+      placeholders.forEach((markup, idx) => {
+        html = html.replace(`__LINK_TOKEN_${idx}__`, markup);
       });
+      return html;
     }
 
-    function getFilteredAndSortedItems() {
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = allItems.filter(item => {
-        if (activeTag && !item.allTags.includes(activeTag)) return false;
-        if (!q) return true;
-        const haystack = [
-          item.title,
-          item.summary,
-          item.review,
-          item.creator,
-          item.special,
-          ...item.allTags,
-        ]
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(q);
-      });
-
-      return filtered.sort((a, b) => {
-        if (sortMode === 'ratingDesc') return b.rating - a.rating || b.recordedTs - a.recordedTs;
-        if (sortMode === 'updatedDesc') return b.updatedTs - a.updatedTs || b.recordedTs - a.recordedTs;
-        if (sortMode === 'titleAsc') return a.title.localeCompare(b.title, 'zh-Hant');
-        return b.recordedTs - a.recordedTs || b.id - a.id;
-      });
-    }
-
-    function renderCards() {
-      const grid = document.getElementById('cardsGrid');
-      const items = getFilteredAndSortedItems();
-
-      if (!items.length) {
-        grid.innerHTML =
-          '<div class="col-span-full text-center text-gray-400 py-12">找不到符合條件的劇集。</div>';
+    function renderThreadsCarousel(list) {
+      const container = document.getElementById('threads-carousel');
+      const items = sortByUpdateDateDesc(list).slice(0, 6);
+      if (items.length === 0) {
+        container.innerHTML = `<div class="w-full py-6 text-center text-xs text-muted bg-surface rounded-2xl border border-line">沒有符合條件的貼文</div>`;
         return;
       }
-
-      grid.innerHTML = items
-        .map(item => {
-          const cpBadges = item.topBottomTags
-            .slice(0, 4)
-            .map(
-              t =>
-                `<span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-200 text-[11px]">#${escapeHtml(t)}</span>`
-            )
-            .join('');
-          const metaBadges = item.genreTags
-            .slice(0, 5)
-            .map(
-              t =>
-                `<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 text-[11px]">#${escapeHtml(t)}</span>`
-            )
-            .join('');
-          const metaLine = [item.episode, item.updatedText, item.creator].filter(Boolean).join(' · ');
-
-          return `
-            <article
-              data-id="${item.id}"
-              class="card-item cursor-pointer bg-gray-900 border border-gray-800 hover:border-pink-400/60 rounded-2xl overflow-hidden flex flex-col transition"
-            >
-              <div class="aspect-video w-full bg-gray-950 overflow-hidden">
-                <img
-                  src="${escapeHtml(item.bannerUrl)}"
-                  alt="${escapeHtml(item.title)}"
-                  loading="lazy"
-                  onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
-                  class="w-full h-full object-cover object-top"
-                />
-              </div>
-              <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-                <div class="space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <h3 class="font-bold text-base text-white leading-snug">${escapeHtml(item.title)}</h3>
-                    ${item.rating ? `<span class="text-xs font-semibold text-amber-300 shrink-0">★ ${item.rating}</span>` : ''}
+      container.innerHTML = items.map(d => {
+        const stars = formatSolidStars(d.rating);
+        const threadsHref = getThreadsUrl(d);
+        const displayDate = formatUpdateDateOnly(d.updateDate);
+        const primaryUrl = getPrimaryWatchUrl(d);
+        return `
+          <article data-detail="${escapeHtml(d.id)}" class="card snap-start shrink-0 w-[88%] sm:w-[80%] bg-white border border-line rounded-2xl p-3.5 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0">喵</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-ink truncate">@meowball2026</div>
                   </div>
-                  <p class="text-xs text-gray-400">${escapeHtml(metaLine)}</p>
-                  <p class="text-sm text-gray-300 line-clamp-3">${escapeHtml(item.summary)}</p>
                 </div>
-                <div class="flex flex-wrap gap-1 pt-1">${cpBadges}${metaBadges}</div>
+                ${displayDate ? `<span class="text-[11px] text-muted font-mono shrink-0">${escapeHtml(displayDate)}</span>` : `<span class="text-xs text-muted px-1">•••</span>`}
               </div>
-            </article>
-          `;
-        })
-        .join('');
 
-      grid.querySelectorAll('.card-item').forEach(card => {
-        card.addEventListener('click', () => {
-          const item = allItems.find(x => String(x.id) === card.dataset.id);
-          if (item) openModal(item);
-        });
+              <p class="review-text text-charcoal leading-relaxed whitespace-pre-line line-clamp-3 mb-2.5">${escapeHtml(d.review || d.synopsis)}</p>
+
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-surface border border-line">
+                <img
+                  src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
+                  alt="${escapeHtml(d.title)}"
+                  onerror="this.src=DEFAULT_POSTER_SVG"
+                  class="poster-carousel object-cover rounded-lg border border-line shrink-0 bg-neutral-200"
+                />
+                <div class="min-w-0 flex-1">
+                  <h3 class="card-title font-bold text-ink truncate">${escapeHtml(d.title)}</h3>
+                  ${stars ? `<div class="stars text-ink mt-0.5">${escapeHtml(stars)}</div>` : ''}
+                  <div class="card-meta text-muted truncate mt-0.5">${escapeHtml(d.episodes)} · ${escapeHtml(d.creator || '未標註')}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-line flex items-center justify-between gap-1.5 font-medium">
+              ${buildWatchButtonsHtml(d, 'action-btn', 'rounded-lg')}
+              <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-lg bg-surface text-ink border border-line hover:bg-neutral-200 transition-colors tap-active">去脆留言</a>
+              <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(primaryUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-lg bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function buildNotesTimelineHtml(list) {
+      if (!list.length) return `<p class="text-xs text-muted py-2">目前還沒有碎碎唸內容</p>`;
+      return list.map(n => `
+        <div class="relative bg-surface border border-line rounded-2xl px-3.5 py-3">
+          <span class="absolute -left-[21px] top-4 w-2 h-2 rounded-full bg-ink ring-4 ring-white"></span>
+          ${n.date ? `<div class="text-[11px] text-muted font-mono mb-1">${escapeHtml(n.date)}</div>` : ''}
+          <p class="review-text text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(n.content)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderHomeExtras() {
+      const homeNotes = document.getElementById('home-notes-list');
+      if (homeNotes) homeNotes.innerHTML = buildNotesTimelineHtml(notesItems.slice(0, 5));
+    }
+
+    function buildDramaCardHtml(d) {
+      const topBottomHtml = (d.topBottomTags || [])
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-surface border border-line text-xs text-charcoal">${escapeHtml(t)}</span>`)
+        .join('');
+      const genreHtml = (d.genreTags || [])
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-white border border-line text-xs text-muted">${escapeHtml(t)}</span>`)
+        .join('');
+      const stars = formatSolidStars(d.rating);
+      const threadsHref = getThreadsUrl(d);
+      const primaryUrl = getPrimaryWatchUrl(d);
+
+      return `
+        <article
+          data-detail="${escapeHtml(d.id)}"
+          class="card w-full bg-white border border-line rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors"
+        >
+          <!-- 橫式頂端滿寬圖片 -->
+          <div class="poster-card-banner border-b border-line">
+            <img
+              src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
+              alt="${escapeHtml(d.title)}"
+              onerror="this.src=DEFAULT_POSTER_SVG"
+            />
+          </div>
+
+          <div class="p-3.5">
+            <div>
+              <h3 class="card-title font-bold text-ink leading-snug line-clamp-2">${escapeHtml(d.title)}</h3>
+              <div class="card-meta text-charcoal mt-0.5">
+                ${escapeHtml(d.episodes)}
+                ${formatUpdateDateOnly(d.updateDate) ? `<span class="text-muted text-sm ml-1">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</span>` : ''}
+              </div>
+              <div class="card-meta text-muted truncate">作者：${escapeHtml(d.creator || '未標註')}</div>
+              ${stars ? `<div class="stars text-ink mt-1">${escapeHtml(stars)}</div>` : ''}
+            </div>
+
+            ${d.synopsis ? `<p class="card-meta text-muted leading-relaxed line-clamp-2 mt-2.5">${escapeHtml(d.synopsis)}</p>` : ''}
+
+            <div class="flex flex-wrap gap-1.5 mt-3">${topBottomHtml}${genreHtml}</div>
+
+            ${d.review ? `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-surface border border-line">
+              <p class="review-text text-charcoal leading-relaxed whitespace-pre-line line-clamp-3">${escapeHtml(d.review)}</p>
+            </div>` : ''}
+          </div>
+
+          <div class="px-3.5 py-2.5 border-t border-line bg-surface/50 flex items-center gap-2 font-medium">
+            ${buildWatchButtonsHtml(d, 'action-btn', 'rounded-xl')}
+            <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="action-btn flex-1 text-center rounded-xl bg-white text-ink border border-line hover:bg-neutral-100 transition-colors tap-active">去脆留言</a>
+            <button data-share-title="${escapeHtml(d.title)}" data-share-url="${escapeHtml(primaryUrl)}" onclick="event.stopPropagation()" class="share-btn action-btn rounded-xl bg-white text-muted border border-line hover:text-ink transition-colors tap-active">分享</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFilteredViews() {
+      const list = getFilteredDramas();
+      const allCount = document.getElementById('all-filtered-count');
+      if (allCount) allCount.textContent = `共 ${list.length} 部`;
+
+      renderThreadsCarousel(dramas);
+
+      const allGrid = document.getElementById('all-cards-grid');
+      allGrid.innerHTML = list.length
+        ? list.map(d => buildDramaCardHtml(d)).join('')
+        : `<div class="w-full py-10 text-center text-xs text-muted bg-surface rounded-2xl border border-line">找不到符合「${escapeHtml(searchQuery || selectedTag)}」的片單</div>`;
+
+      bindDynamicCardEvents();
+    }
+
+    function renderStaticTabs() {
+      const notesFull = document.getElementById('notes-list-full');
+      if (notesFull) notesFull.innerHTML = buildNotesTimelineHtml(notesItems);
+
+      document.getElementById('wiki-list').innerHTML = wikiItems.map(w => `
+        <details class="group bg-white border border-line rounded-2xl overflow-hidden" open>
+          <summary class="px-4 py-3 text-sm font-bold text-ink cursor-pointer flex items-center justify-between list-none select-none">
+            <span>${escapeHtml(w.term)}</span>
+            <span class="text-xs text-muted group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="px-4 pb-3.5 text-sm text-charcoal leading-relaxed border-t border-line/60 pt-2.5 whitespace-pre-line">
+            ${escapeHtml(w.desc)}
+          </div>
+        </details>
+      `).join('');
+
+      document.getElementById('special-list').innerHTML = seriesItems.length
+        ? seriesItems.map(col => `
+            <div class="bg-white border border-line rounded-2xl overflow-hidden">
+              <div class="px-4 py-3 bg-surface border-b border-line">
+                <h3 class="text-sm font-bold text-ink">${escapeHtml(col.title)}</h3>
+              </div>
+              <div class="px-4 py-3 text-sm text-charcoal leading-relaxed whitespace-pre-line">${linkifySeriesContent(col.content)}</div>
+            </div>
+          `).join('')
+        : `<div class="py-6 text-center text-xs text-muted bg-surface rounded-2xl border border-line">目前還沒有系列推內容</div>`;
+
+      bindDynamicCardEvents();
+    }
+
+    function openDetailModal(dramaId) {
+      const d = dramas.find(item => item.id === dramaId);
+      if (!d) return;
+      const tagsHtml = [...(d.topBottomTags || []), ...(d.genreTags || [])]
+        .map(t => `<span class="px-2.5 py-1 rounded-full bg-surface border border-line text-xs text-charcoal">${escapeHtml(t)}</span>`)
+        .join('');
+      const stars = formatSolidStars(d.rating);
+      const threadsHref = getThreadsUrl(d);
+      const primaryUrl = getPrimaryWatchUrl(d);
+
+      elModalBody.innerHTML = `
+        <div class="poster-modal-banner border-b border-line">
+          <img
+            src="${escapeHtml(d.poster)}"
+            alt="${escapeHtml(d.title)}"
+            onerror="this.src=DEFAULT_POSTER_SVG"
+          />
+        </div>
+
+        <div class="p-4 space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-ink">${escapeHtml(d.title)}</h3>
+            <div class="text-sm text-charcoal mt-1">
+              ${escapeHtml(d.episodes)}
+              ${formatUpdateDateOnly(d.updateDate) ? `<span class="text-xs text-muted ml-1">(更新 ${escapeHtml(formatUpdateDateOnly(d.updateDate))})</span>` : ''}
+            </div>
+            ${stars ? `<div class="text-base text-ink mt-1 tracking-tight">${escapeHtml(stars)}</div>` : ''}
+            ${d.creator ? `<div class="text-xs text-muted mt-1">作者：${escapeHtml(d.creator)}</div>` : ''}
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+
+          <div>
+            <h4 class="text-sm font-bold text-ink mb-1">簡介</h4>
+            <p class="text-base text-charcoal leading-relaxed">${escapeHtml(d.synopsis)}</p>
+          </div>
+
+          ${d.review ? `
+          <div class="p-3 rounded-2xl bg-surface border border-line">
+            <p class="text-base text-charcoal leading-relaxed whitespace-pre-line">${escapeHtml(d.review)}</p>
+          </div>` : ''}
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            ${buildWatchButtonsHtml(d, 'py-2.5 px-3 text-sm font-semibold', 'rounded-xl')}
+            <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-white text-ink border border-line text-sm font-semibold hover:bg-surface transition-colors">去脆留言</a>
+            <button id="modal-share-btn" class="px-4 py-2.5 rounded-xl bg-surface text-charcoal border border-line text-sm font-semibold hover:bg-neutral-200 transition-colors">分享</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-share-btn').addEventListener('click', () => {
+        handleShare(d.title, primaryUrl);
+      });
+
+      elModal.classList.remove('hidden');
+      elModal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      elModal.classList.add('hidden');
+      elModal.classList.remove('flex');
+    }
+
+    function bindDynamicCardEvents() {
+      document.querySelectorAll('[data-detail]').forEach(el => {
+        el.onclick = () => openDetailModal(el.dataset.detail);
+      });
+      document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          handleShare(btn.dataset.shareTitle, btn.dataset.shareUrl);
+        };
       });
     }
 
-    function openModal(item) {
-      const modal = document.getElementById('detailModal');
-      const img = document.getElementById('modalImg');
-      img.src = item.bannerUrl;
-      img.alt = item.title;
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = FALLBACK_IMG;
-      };
+    function switchTab(tab) {
+      const safeTab = ALL_TABS.includes(tab) ? tab : 'home';
+      activeTab = safeTab;
+      ALL_TABS.forEach(id => {
+        const view = document.getElementById(`view-${id}`);
+        if (view) view.classList.toggle('hidden', id !== safeTab);
+      });
 
-      document.getElementById('modalTitle').textContent = item.title;
-      document.getElementById('modalMeta').textContent = [
-        item.episode,
-        item.updatedText,
-        item.creator ? `作者：${item.creator}` : '',
-        item.recordedText ? `收錄：${item.recordedText}` : '',
-      ]
-        .filter(Boolean)
-        .join(' · ');
-      document.getElementById('modalRating').textContent = item.rating ? `★ ${item.rating} / 5` : '';
-      document.getElementById('modalSummary').textContent = item.summary || '暫無簡介';
-      document.getElementById('modalReview').textContent = item.review || '暫無觀影感想';
+      const isMoreActive = MORE_TABS.includes(safeTab);
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        const isActive = btn.dataset.tab === safeTab;
+        btn.className = `nav-btn shrink-0 rounded-full font-medium transition-colors tap-active ${
+          isActive ? 'bg-ink text-white' : 'bg-surface text-charcoal border border-line hover:bg-neutral-200'
+        }`;
+      });
 
-      const groups = [
-        ['攻', item.topTags],
-        ['受', item.bottomTags],
-        ['世界', item.worldTags],
-        ['題材', item.themeTags],
-        ['風格', item.styleTags],
-        ['平台', item.platformTags],
-      ];
-      document.getElementById('modalTags').innerHTML = groups
-        .flatMap(([label, tags]) =>
-          tags.map(
-            t =>
-              `<span class="px-2 py-0.5 rounded bg-gray-800 border border-gray-700 text-xs text-gray-200">${escapeHtml(label)}：#${escapeHtml(t)}</span>`
-          )
-        )
-        .join('');
-
-      const links = [];
-      if (item.watchUrl) {
-        links.push(
-          `<a href="${escapeHtml(item.watchUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-xs">前往觀看</a>`
-        );
+      const moreBtn = document.getElementById('more-menu-btn');
+      const moreDropdown = document.getElementById('more-menu-dropdown');
+      if (moreBtn) {
+        moreBtn.className = `nav-btn shrink-0 rounded-full font-medium transition-colors tap-active gap-1 ${
+          isMoreActive ? 'bg-ink text-white' : 'bg-surface text-charcoal border border-line hover:bg-neutral-200'
+        }`;
+        moreBtn.setAttribute('aria-expanded', 'false');
       }
-      if (item.watchUrl2) {
-        links.push(
-          `<a href="${escapeHtml(item.watchUrl2)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs">備用平台</a>`
-        );
-      }
-      if (item.threadsUrl) {
-        links.push(
-          `<a href="${escapeHtml(item.threadsUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-100 text-xs">Threads 貼文</a>`
-        );
-      }
-      document.getElementById('modalLinks').innerHTML = links.join('');
+      if (moreDropdown) moreDropdown.classList.add('hidden');
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.querySelectorAll('.nav-dropdown-item').forEach(item => {
+        const active = item.dataset.tab === safeTab;
+        item.className = `nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] transition-colors ${
+          active ? 'bg-surface font-bold text-ink' : 'font-medium text-charcoal hover:bg-surface'
+        }`;
+      });
+
+      // 首頁與全部片單顯示搜尋欄；僅全部片單顯示頂部標籤列
+      elSearchBar.classList.toggle('hidden', !(safeTab === 'home' || safeTab === 'all'));
+      if (elAllTagWrap) elAllTagWrap.classList.toggle('hidden', safeTab !== 'all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function closeModal() {
-      const modal = document.getElementById('detailModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function renderAll() {
+      renderTags();
+      renderHomeExtras();
+      renderFilteredViews();
+      renderStaticTabs();
     }
 
-    document.getElementById('searchInput').addEventListener('input', e => {
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    if (elAllSortToggleBtn && elAllSortBar) {
+      elAllSortToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = elAllSortBar.classList.contains('hidden');
+        elAllSortBar.classList.toggle('hidden', !willOpen);
+        elAllSortToggleBtn.setAttribute('aria-expanded', String(willOpen));
+        if (elAllSortCaret) elAllSortCaret.classList.toggle('rotate-180', willOpen);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (elAllSortWrap && !elAllSortWrap.contains(e.target)) {
+          elAllSortBar.classList.add('hidden');
+          elAllSortToggleBtn.setAttribute('aria-expanded', 'false');
+          if (elAllSortCaret) elAllSortCaret.classList.remove('rotate-180');
+        }
+      });
+    }
+
+    if (elAllSortBar) {
+      elAllSortBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sort-btn');
+        if (!btn) return;
+        allSortMode = btn.dataset.sort;
+        if (elAllSortCurrentLabel) {
+          elAllSortCurrentLabel.textContent = `排序：${btn.dataset.label || btn.textContent.trim()}`;
+        }
+        elAllSortBar.querySelectorAll('.sort-btn').forEach((el) => {
+          el.classList.toggle('is-active', el === btn);
+        });
+        // 選完自動收合
+        elAllSortBar.classList.add('hidden');
+        if (elAllSortToggleBtn) elAllSortToggleBtn.setAttribute('aria-expanded', 'false');
+        if (elAllSortCaret) elAllSortCaret.classList.remove('rotate-180');
+        renderFilteredViews();
+      });
+    }
+
+    const elMoreBtn = document.getElementById('more-menu-btn');
+    const elMoreDropdown = document.getElementById('more-menu-dropdown');
+    if (elMoreBtn && elMoreDropdown) {
+      elMoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = elMoreDropdown.classList.contains('hidden');
+        elMoreDropdown.classList.toggle('hidden', !willOpen);
+        elMoreBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+      document.addEventListener('click', (e) => {
+        if (!elMoreDropdown.contains(e.target) && !elMoreBtn.contains(e.target)) {
+          elMoreDropdown.classList.add('hidden');
+          elMoreBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+
+    elSearchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
-      renderCards();
-    });
-    document.getElementById('sortSelect').addEventListener('change', e => {
-      sortMode = e.target.value;
-      renderCards();
-    });
-    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-      activeTag = '';
-      searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      renderTagChips();
-      renderCards();
-    });
-    document.getElementById('reloadBtn').addEventListener('click', loadSheetData);
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('detailModal').addEventListener('click', e => {
-      if (e.target.id === 'detailModal') closeModal();
+      elClearSearch.classList.toggle('hidden', !searchQuery);
+      if (activeTab === 'home' && searchQuery.trim()) {
+        switchTab('all');
+      }
+      renderFilteredViews();
     });
 
-    loadSheetData();
+    elClearSearch.addEventListener('click', () => {
+      searchQuery = '';
+      elSearchInput.value = '';
+      elClearSearch.classList.add('hidden');
+      renderFilteredViews();
+    });
+
+    elToggleTagsBtn.addEventListener('click', () => {
+      tagsExpanded = !tagsExpanded;
+      renderTags();
+    });
+
+    if (elHomeToggleTagsBtn) {
+      elHomeToggleTagsBtn.addEventListener('click', () => {
+        homeTagsExpanded = !homeTagsExpanded;
+        renderTags();
+      });
+    }
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeDetailModal);
+    elModal.addEventListener('click', (e) => {
+      if (e.target === elModal) closeDetailModal();
+    });
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function safeRun(fn, label) {
+      try {
+        fn();
+      } catch (err) {
+        console.error(`[${label}]`, err);
+        if (elSyncStatus) {
+          elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span><span>腳本錯誤</span>`;
+        }
+      }
+    }
+
+    safeRun(() => {
+      switchTab('home');
+      renderAll();
+    }, 'initial-render');
+
+    Promise.allSettled([
+      loadSheetData(),
+      loadNotesData(),
+      loadWikiData(),
+      loadSeriesData(),
+    ]).then(() => {
+      if (elSyncStatus && elSyncStatus.textContent.includes('載入中')) {
+        elSyncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span><span>離線備援</span>`;
+      }
+    });
   </script>
 </body>
 </html>
