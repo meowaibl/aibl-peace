@@ -175,10 +175,114 @@
       cursor: pointer;
     }
 
+    /* 仿脆貼文卡片（純文字＋去脆留言按鈕，零外部 embed 負擔） */
+    .threads-card {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .threads-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .threads-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #111111;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .threads-line {
+      width: 2px;
+      flex: 1;
+      background: #e5e5e5;
+      margin-top: 8px;
+      border-radius: 2px;
+      min-height: 16px;
+    }
+    .threads-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .threads-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .threads-handle {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #111111;
+    }
+    .threads-meta {
+      font-size: 0.78rem;
+      color: #666666;
+      white-space: nowrap;
+    }
+    .threads-text {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #181818;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .threads-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-threads-go {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }
+    .btn-threads-go:hover {
+      opacity: 0.86;
+    }
+    .btn-threads-copy {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f5f5f5;
+      color: #181818;
+      border: 1px solid #e5e5e5;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-threads-copy:hover {
+      background: #e5e5e5;
+    }
+
     /* 輪播小縮圖（維持直式） */
     .poster-carousel {
-      width: 4.75rem;   /* 約 76px */
-      height: 6.35rem;  /* 約 102px */
+      width: 4.75rem;
+      height: 6.35rem;
     }
 
     /* 片單卡片與詳情彈窗：橫式頂端滿寬 16:9 + 防切頭 */
@@ -271,6 +375,7 @@
             id="more-menu-dropdown"
             class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-line rounded-2xl shadow-lg py-1.5 z-40 fade-in"
           >
+            <button data-tab="meow" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">喵喵語</button>
             <button data-tab="notes" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">碎碎唸</button>
             <button data-tab="wiki" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">小知識</button>
             <button data-tab="special" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">系列推</button>
@@ -386,6 +491,15 @@
         </div>
 
         <div id="all-cards-grid" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <!-- 分頁：喵喵語（純文字＋去脆留言按鈕，仿脆貼文感） -->
+      <div id="view-meow" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">🐾 喵喵語</h2>
+          <p class="text-xs text-muted mt-1">收錄發在脆上的經典貼文與觀劇金句（點按鈕可直達原串留言）</p>
+        </div>
+        <div id="meow-list" class="space-y-3"></div>
       </div>
 
       <!-- 分頁：碎碎唸 -->
@@ -533,6 +647,15 @@
       { date: '2026/12/21', content: '最近 AI BL 的眼神戲真的越來越扯，完全可以原地封神…' }
     ];
 
+    const DEFAULT_MEOW_QUOTES = [
+      {
+        date: '2026/12/30',
+        tag: '#觀劇金句',
+        content: '眼神戲只要一對上，台詞根本是多餘的。',
+        threadsUrl: THREADS_PROFILE_URL
+      }
+    ];
+
     const WIKI_DATA = [
       {
         term: '嚮哨（嚮導 × 哨兵）',
@@ -563,20 +686,20 @@
       }
     ];
 
-    const MORE_TABS = ['notes', 'wiki', 'special'];
+    const MORE_TABS = ['meow', 'notes', 'wiki', 'special'];
     const ALL_TABS = ['home', 'all', ...MORE_TABS];
 
     let dramas = [...DEFAULT_DRAMAS];
     let notesItems = [...DEFAULT_NOTES];
     let wikiItems = [...WIKI_DATA];
     let seriesItems = [...DEFAULT_SERIES];
-    let meowQuotes = [];
+    let meowQuotes = [...DEFAULT_MEOW_QUOTES];
     let activeTab = 'home';
     let searchQuery = '';
     let selectedTag = '全部';
     let tagsExpanded = false;
     let homeTagsExpanded = false;
-    let allSortMode = 'recorded_desc'; // recorded_desc | recorded_asc | rating_desc | rating_asc
+    let allSortMode = 'recorded_desc';
 
     const elSyncStatus = document.getElementById('sync-status');
     const elSearchBar = document.getElementById('search-filter-bar');
@@ -641,7 +764,7 @@
         const val = Number(numMatch[1]);
         return Number.isFinite(val) && val > 0 ? Math.min(5, val) : null;
       }
-      const cleaned = raw.replace(/[☆✩✪\-]/g, '').match(/[★✶*]/g);
+      const cleaned = raw.replace(/[☆✩✪\-]/g, '').match(/[★✶*]/);
       if (!cleaned || cleaned.length === 0) return null;
       return Math.min(5, cleaned.length);
     }
@@ -687,14 +810,12 @@
       return /^https?:\/\//i.test(raw) ? raw : '#';
     }
 
-    /* YouTube 連結自動抽縮圖 */
     function getYouTubeThumb(url) {
       if (!url) return '';
       const m = String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
       return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : '';
     }
 
-    /* 解析雙平台／多平台觀看連結 */
     function detectPlatformLabel(url) {
       const u = String(url || '').toLowerCase();
       if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
@@ -744,7 +865,6 @@
       return DEFAULT_POSTER_SVG;
     }
 
-    /* 觀看按鈕（多排友善，不擠壓） */
     function buildWatchButtonsHtml(d, sizeClass = 'action-btn', extraClass = 'rounded-xl') {
       const links = parseWatchLinks(d.watchUrl, d.watchUrl2);
       if (links.length === 0) {
@@ -766,7 +886,15 @@
       return candidate !== '#' ? candidate : THREADS_PROFILE_URL;
     }
 
-    function copyTextToClipboard(text) {
+    function copyTextToClipboard(text, successMsg = '已複製內容') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        return;
+      }
+      fallbackCopy(text, successMsg);
+    }
+
+    function fallbackCopy(text, successMsg) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.setAttribute('readonly', '');
@@ -776,9 +904,9 @@
       textarea.select();
       try {
         document.execCommand('copy');
-        showToast('已複製分享連結');
+        showToast(successMsg);
       } catch (err) {
-        showToast('無法複製連結');
+        showToast('無法複製內容');
       }
       document.body.removeChild(textarea);
     }
@@ -789,7 +917,7 @@
       if (navigator.share) {
         navigator.share({ title: shareText, text: shareText, url: shareUrl }).catch(() => {});
       } else {
-        copyTextToClipboard(`${shareText} ${shareUrl}`);
+        copyTextToClipboard(`${shareText} ${shareUrl}`, '已複製分享連結');
       }
     }
 
@@ -873,7 +1001,6 @@
     function renderTags() {
       const tags = getAllUniqueTags();
 
-      // 全部片單的標籤列
       if (elTagList && elToggleTagsBtn) {
         elTagList.classList.toggle('tags-collapsed', !tagsExpanded);
         elTagList.classList.toggle('tags-expanded-5', tagsExpanded);
@@ -890,7 +1017,6 @@
         });
       }
 
-      // 首頁的標籤欄（收合 / 展開 5 行）
       if (elHomeTagList && elHomeToggleTagsBtn) {
         elHomeTagList.classList.toggle('tags-collapsed', !homeTagsExpanded);
         elHomeTagList.classList.toggle('tags-expanded-5', homeTagsExpanded);
@@ -937,7 +1063,6 @@
         const idxRating = findColumnIndex(headers, ['星等', '評分', 'rating'], 4);
         const idxSynopsis = findColumnIndex(headers, ['簡介', 'synopsis'], 5);
 
-        // 6 個獨立複選標籤欄位（G~L 欄）
         const idxTop = findColumnIndex(headers, ['攻屬性'], 6);
         const idxBottom = findColumnIndex(headers, ['受屬性'], 7);
         const idxWorld = findColumnIndex(headers, ['世界'], 8);
@@ -945,7 +1070,6 @@
         const idxStyle = findColumnIndex(headers, ['劇情風格'], 10);
         const idxPlatform = findColumnIndex(headers, ['平台'], 11);
 
-        // 順移後的後續欄位（M~R 欄）
         const idxReview = findColumnIndex(headers, ['觀影感想', '個人感想', '感想', 'review'], 12);
         const idxWatchUrl = findColumnIndex(headers, ['觀看平台連結', '連結', 'watch'], 13);
         const idxWatchUrl2 = findColumnIndex(headers, ['第二平台', '備用連結', '第二觀看平台', 'watch2'], 14);
@@ -1067,7 +1191,7 @@
       } catch (_) {}
     }
 
-    /* 新增：讀取「喵喵語」分頁（欄位：內容） */
+    /* 讀取「喵喵語」分頁（相容：日期 / 標籤 / 內容 / 脆貼文連結；單欄內容亦可） */
     async function loadMeowQuotesData() {
       try {
         const res = await fetch(MEOW_CSV_URL, { cache: 'no-store' });
@@ -1075,17 +1199,71 @@
         const rows = parseCSV(await res.text());
         if (rows.length <= 1) return;
         const headers = rows[0];
-        const idxContent = findColumnIndex(headers, ['內容', 'content'], 0);
-        const parsed = rows.slice(1)
-          .map(cols => (cols[idxContent] || '').trim())
-          .filter(Boolean);
+        const hasNamedHeader = headers.some(h => /日期|標籤|分類|內容|喵喵語|語錄|脆|threads|連結/i.test(String(h || '')));
+        const idxDate = hasNamedHeader ? findColumnIndex(headers, ['日期', '更新日期', 'date'], -1) : -1;
+        const idxTag = hasNamedHeader ? findColumnIndex(headers, ['標籤', '分類', 'tag'], -1) : -1;
+        const idxContent = hasNamedHeader ? findColumnIndex(headers, ['內容', '喵喵語', '語錄', 'content'], 0) : 0;
+        const idxUrl = hasNamedHeader ? findColumnIndex(headers, ['脆貼文連結', 'threads連結', 'threads', '連結', 'url'], -1) : -1;
+
+        const parsed = rows.slice(1).map(cols => {
+          const content = (cols[idxContent] ?? cols[0] ?? '').trim();
+          if (!content) return null;
+          const date = idxDate >= 0 ? (cols[idxDate] || '').trim() : '';
+          const tag = idxTag >= 0 ? (cols[idxTag] || '').trim() : '';
+          const rawUrl = idxUrl >= 0 ? (cols[idxUrl] || '').trim() : '';
+          const threadsUrl = formatSafeUrl(rawUrl) !== '#' ? rawUrl : THREADS_PROFILE_URL;
+          return { date, tag, content, threadsUrl };
+        }).filter(Boolean);
+
         if (parsed.length > 0) {
           meowQuotes = parsed;
+          renderStaticTabs();
         }
       } catch (_) {}
     }
 
-    /* 系列推劇名自動超連結 */
+    function renderMeowQuotes() {
+      const container = document.getElementById('meow-list');
+      if (!container) return;
+      if (!meowQuotes || meowQuotes.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-muted bg-surface rounded-2xl border border-line">目前還沒有收錄喵喵語貼文</div>`;
+        return;
+      }
+
+      container.innerHTML = meowQuotes.map((item, idx) => {
+        const meta = [item.tag, item.date].filter(Boolean).join(' · ');
+        const href = formatSafeUrl(item.threadsUrl) !== '#' ? item.threadsUrl : THREADS_PROFILE_URL;
+        return `
+          <article class="threads-card">
+            <div class="threads-rail">
+              <div class="threads-avatar">喵</div>
+              <div class="threads-line"></div>
+            </div>
+            <div class="threads-body">
+              <div class="threads-header">
+                <span class="threads-handle">@meowball2026</span>
+                ${meta ? `<span class="threads-meta font-mono">${escapeHtml(meta)}</span>` : ''}
+              </div>
+              <div class="threads-text">${escapeHtml(item.content)}</div>
+              <div class="threads-actions">
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn-threads-go tap-active">去脆留言 ↗</a>
+                <button type="button" data-copy-meow="${idx}" class="btn-threads-copy tap-active">複製</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-copy-meow]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.copyMeow);
+          const target = meowQuotes[idx];
+          if (!target) return;
+          copyTextToClipboard(target.content, '已複製喵喵語');
+        };
+      });
+    }
+
     function linkifySeriesContent(text) {
       let html = escapeHtml(text || '');
       const placeholders = [];
@@ -1120,7 +1298,6 @@
       return html;
     }
 
-    /* 首頁輪播（維持原本不改） */
     function renderThreadsCarousel(list) {
       const container = document.getElementById('threads-carousel');
       const items = sortByUpdateDateDesc(list).slice(0, 6);
@@ -1189,7 +1366,6 @@
       if (homeNotes) homeNotes.innerHTML = buildNotesTimelineHtml(notesItems.slice(0, 5));
     }
 
-    /* 全部片單卡片：細左引線 + 淺灰底 + 喵喵看劇 標籤（無「觀影感想」字樣）+ 多排不擠壓按鈕 */
     function buildDramaCardHtml(d) {
       const topBottomHtml = (d.topBottomTags || [])
         .map(t => `<span class="px-2 py-0.5 rounded-full bg-surface border border-line text-xs text-charcoal">${escapeHtml(t)}</span>`)
@@ -1206,7 +1382,6 @@
           data-detail="${escapeHtml(d.id)}"
           class="card w-full bg-white border border-line rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 transition-colors"
         >
-          <!-- 橫式頂端滿寬圖片 -->
           <div class="poster-card-banner border-b border-line">
             <img
               src="${escapeHtml(d.poster || DEFAULT_POSTER_SVG)}"
@@ -1264,6 +1439,8 @@
     }
 
     function renderStaticTabs() {
+      renderMeowQuotes();
+
       const notesFull = document.getElementById('notes-list-full');
       if (notesFull) notesFull.innerHTML = buildNotesTimelineHtml(notesItems);
 
@@ -1293,7 +1470,6 @@
       bindDynamicCardEvents();
     }
 
-    /* 詳情彈窗：純 #標籤、細左引線 + 淺灰底 + 喵喵看劇 標籤（無「觀影感想」字樣）+ 多排不擠壓按鈕 */
     function openDetailModal(dramaId) {
       const d = dramas.find(item => item.id === dramaId);
       if (!d) return;
@@ -1405,7 +1581,6 @@
         }`;
       });
 
-      // 首頁與全部片單顯示搜尋欄；僅全部片單顯示頂部標籤列
       elSearchBar.classList.toggle('hidden', !(safeTab === 'home' || safeTab === 'all'));
       if (elAllTagWrap) elAllTagWrap.classList.toggle('hidden', safeTab !== 'all');
       window.scrollTo({ top: 0, behavior: 'smooth' });
