@@ -243,6 +243,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
       margin-top: 12px;
     }
@@ -252,15 +253,16 @@
       gap: 5px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: #111111;
-      color: #ffffff;
+      background: #f5f5f5;
+      color: #181818;
+      border: 1px solid #e5e5e5;
       font-size: 0.8rem;
       font-weight: 600;
       text-decoration: none;
-      transition: opacity 0.15s ease;
+      transition: background-color 0.15s ease;
     }
     .btn-threads-go:hover {
-      opacity: 0.86;
+      background: #e5e5e5;
     }
     .btn-threads-copy {
       display: inline-flex;
@@ -375,10 +377,10 @@
             id="more-menu-dropdown"
             class="hidden absolute right-0 mt-1.5 w-36 bg-white border border-line rounded-2xl shadow-lg py-1.5 z-40 fade-in"
           >
-            <button data-tab="meow" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">喵喵語</button>
             <button data-tab="notes" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">碎碎唸</button>
             <button data-tab="wiki" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">小知識</button>
             <button data-tab="special" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">系列推</button>
+            <button data-tab="meow" class="nav-dropdown-item w-full text-left px-4 py-2 text-[0.85rem] font-medium text-charcoal hover:bg-surface transition-colors">喵喵語</button>
           </div>
         </div>
       </nav>
@@ -493,15 +495,6 @@
         <div id="all-cards-grid" class="grid grid-cols-1 gap-4"></div>
       </div>
 
-      <!-- 分頁：喵喵語（純文字＋去脆留言按鈕，仿脆貼文感） -->
-      <div id="view-meow" class="hidden fade-in px-4 py-5">
-        <div class="mb-4">
-          <h2 class="text-base font-bold text-ink">🐾 喵喵語</h2>
-          <p class="text-xs text-muted mt-1">收錄發在脆上的經典貼文與觀劇金句（點按鈕可直達原串留言）</p>
-        </div>
-        <div id="meow-list" class="space-y-3"></div>
-      </div>
-
       <!-- 分頁：碎碎唸 -->
       <div id="view-notes" class="hidden fade-in px-4 py-5">
         <div class="mb-4">
@@ -527,6 +520,14 @@
           <p class="text-xs text-muted mt-1">系列作與主題精選推薦（點擊已收錄劇名可直接開啟片單）</p>
         </div>
         <div id="special-list" class="space-y-4"></div>
+      </div>
+
+      <!-- 分頁：喵喵語（純文字＋去脆留言按鈕，仿脆貼文感） -->
+      <div id="view-meow" class="hidden fade-in px-4 py-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-ink">喵喵語</h2>
+        </div>
+        <div id="meow-list" class="space-y-3"></div>
       </div>
 
     </main>
@@ -686,7 +687,7 @@
       }
     ];
 
-    const MORE_TABS = ['meow', 'notes', 'wiki', 'special'];
+    const MORE_TABS = ['notes', 'wiki', 'special', 'meow'];
     const ALL_TABS = ['home', 'all', ...MORE_TABS];
 
     let dramas = [...DEFAULT_DRAMAS];
@@ -1246,22 +1247,14 @@
               </div>
               <div class="threads-text">${escapeHtml(item.content)}</div>
               <div class="threads-actions">
-                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn-threads-go tap-active">去脆留言 ↗</a>
-                <button type="button" data-copy-meow="${idx}" class="btn-threads-copy tap-active">複製</button>
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn-threads-go tap-active">去脆留言</a>
               </div>
             </div>
           </article>
         `;
       }).join('');
 
-      container.querySelectorAll('[data-copy-meow]').forEach(btn => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.copyMeow);
-          const target = meowQuotes[idx];
-          if (!target) return;
-          copyTextToClipboard(target.content, '已複製喵喵語');
-        };
-      });
+
     }
 
     function linkifySeriesContent(text) {
